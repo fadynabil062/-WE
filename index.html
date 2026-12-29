@@ -204,6 +204,19 @@ body.drawerOpen{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 .syncBar.err{border-color:#7a2a2a;background:#2b1717;color:#ff9a9a}
 .syncBar:empty{display:none}
 .cardSync{display:block;margin-top:8px;font-size:12px;padding:5px 9px;border-radius:9px;background:#2b2415;color:#ffd98a;border:1px solid #7a5a1f;text-align:center}
+
+.selBtn{display:block;width:100%;margin:0 0 10px;padding:10px;border-radius:12px;border:1px solid #5b4a85;background:#221d33;color:#efe9ff;font-family:inherit;font-size:14px}
+body.selMode .selBtn{background:#3a2f5c;border-color:#8a7bd6}
+#selBar{position:fixed;left:8px;right:8px;bottom:10px;z-index:70;display:flex;gap:6px;align-items:center;padding:8px;border-radius:14px;background:#1b1724;border:1px solid #5b4a85;box-shadow:0 8px 24px rgba(0,0,0,.55)}
+#selBar[hidden]{display:none}
+#selBar button{flex:1;padding:9px 5px;border-radius:10px;border:1px solid #5b4a85;background:#2a2440;color:#efe9ff;font-family:inherit;font-size:12px}
+#selBar #selClose{flex:0 0 36px;font-size:15px}
+#selBar #selDelBtn{background:#3a1f1f;border-color:#7a2a2a;color:#ffb3b3}
+#selBar #selCount{flex:0 0 auto;font-size:11px;color:#cfc6ea;padding:0 2px;white-space:nowrap}
+.cardMark{display:none}
+body.selMode .cardMark{display:inline-block}
+article.selOn{outline:2px solid #8a7bd6;outline-offset:2px}
+body.selMode #toast{bottom:84px}
 </style>
 </head>
 <body>
@@ -242,9 +255,17 @@ body.drawerOpen{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 <h2>السجلات والمحفوظات (<span id="count">0</span>)</h2>
 <div id="syncBar" class="syncBar" role="status"></div>
 <input id="q" type="search" placeholder="بحث بالاسم أو الأرضي أو العنوان أو الموبايل">
+<button type="button" id="selBtnMain" class="selBtn">☑️ تحديد</button>
 <div id="list"></div>
 </main>
 
+<div id="selBar" hidden>
+<span id="selCount">مفيش تحديد</span>
+<button type="button" id="selAllBtn">تحديد الكل</button>
+<button type="button" id="selCopyBtn">نسخ المحدد</button>
+<button type="button" id="selDelBtn">حذف المحدد</button>
+<button type="button" id="selClose">✕</button>
+</div>
 <div id="toast" role="status"></div>
 <dialog id="ask"><form method="dialog">
 <p id="askText"></p>
@@ -510,6 +531,79 @@ function monthLabel(k){
   const parts=k.split('-');
   return AR_MONTHS[parseInt(parts[1],10)-1]+' '+parts[0];
 }
+// ===== تحديد الكروت =====
+const SEL={mode:false,page:'main',ids:new Set()};
+function selBox(){return SEL.page==='admin'?$('table'):$('list')}
+function selCards(){return [...selBox().querySelectorAll('article')]}
+function selChecked(){return selCards().filter(a=>{const m=a.querySelector('.mark');return !!(m&&m.checked)})}
+function selUpdate(){
+  SEL.ids=new Set(selChecked().map(a=>String(a.dataset.id)));
+  const c=$('selCount');
+  if(c)c.textContent=SEL.ids.size?('محدد: '+SEL.ids.size):'مفيش تحديد';
+  selCards().forEach(a=>{const m=a.querySelector('.mark');a.classList.toggle('selOn',!!(m&&m.checked))});
+}
+function selStart(page){
+  SEL.page=page;SEL.mode=true;SEL.ids=new Set();
+  document.body.classList.add('selMode');
+  const bar=$('selBar');if(bar)bar.hidden=false;
+  selCards().forEach(a=>{const m=a.querySelector('.mark');if(m)m.checked=false});
+  selUpdate();
+}
+function selStop(){
+  SEL.mode=false;SEL.ids=new Set();
+  document.body.classList.remove('selMode');
+  const bar=$('selBar');if(bar)bar.hidden=true;
+  [...document.querySelectorAll('article.selOn')].forEach(a=>a.classList.remove('selOn'));
+  [...document.querySelectorAll('.cardMark')].forEach(m=>{m.checked=false});
+}
+function selAll(){
+  const cards=selCards();
+  if(!cards.length)return;
+  const allOn=cards.every(a=>{const m=a.querySelector('.mark');return !!(m&&m.checked)});
+  cards.forEach(a=>{const m=a.querySelector('.mark');if(m)m.checked=!allOn});
+  selUpdate();
+}
+function cardTextOf(a){
+  const k=a.cloneNode(true);
+  k.querySelectorAll('button,.mark,.actions').forEach(x=>x.remove());
+  return k.textContent.split('\n').map(t=>t.trim()).filter(Boolean).join('\n');
+}
+async function selCopy(){
+  const rs=selChecked();
+  if(!rs.length)return toast('مفيش حاجة محددة');
+  const txt=rs.map(cardTextOf).filter(Boolean).join('\n\n');
+  await copyText(txt,'تم نسخ '+rs.length+' كارت');
+}
+function selDelete(){
+  const rs=selChecked();
+  if(!rs.length)return toast('مفيش حاجة محددة');
+  const ids=rs.map(a=>String(a.dataset.id));
+  $('askText').textContent='تحذف '+rs.length+' كارت؟ هيشيلهم من الليست ويحولهم لطلب حذف.';
+  const dlg=$('ask');dlg.returnValue='';
+  dlg.onclose=()=>{
+    if(dlg.returnValue!=='yes')return;
+    if(broken)return alert('مش هينفع الحذف: المحفوظات في المتصفح مش مقروءة.');
+    const page=SEL.page;
+    ids.forEach(id=>{const rec=data.find(x=>String(x.id)===id);hideId(id,rec)});
+    const ok=store(data.filter(c=>!ids.includes(String(c.id))));
+    selStop();
+    if(page==='admin'){if(window.__draw)window.__draw()}else{render()}
+    if(ok)toast('اتشالوا من الليست، وطلب الحذف مستني موافقتك');
+  };
+  showDlg(dlg);
+}
+function selWire(){
+  const a=$('selBtnMain'),b=$('selBtnAdmin');
+  if(a)a.onclick=()=>{if(SEL.mode&&SEL.page==='main')selStop();else selStart('main')};
+  if(b)b.onclick=()=>{if(SEL.mode&&SEL.page==='admin')selStop();else selStart('admin')};
+  const x=$('selAllBtn'),y=$('selCopyBtn'),z=$('selDelBtn'),c=$('selClose');
+  if(x)x.onclick=selAll;
+  if(y)y.onclick=selCopy;
+  if(z)z.onclick=selDelete;
+  if(c)c.onclick=selStop;
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',selWire);else selWire();
+
 let shownMain=30,shownCloud=10,lastMainQ=null;
 function render(animate){
   $('count').textContent=data.length;
@@ -519,13 +613,17 @@ function render(animate){
   const rows=matches.slice(0,shownMain);
   const buildCard=c=>{
     const a=el('article');
+    a.dataset.id=String(c.id);
     if(animate!==false)a.classList.add('cardIn');
     const cell=(label,value,cls)=>{
       const d=el('div');d.className='cell '+(cls||'');
       const b=el('b',label+': ');d.append(b,el('bdi',value||''));return d;
     };
-    const mark=el('input');mark.type='checkbox';mark.className='mark';mark.checked=!!c.mark;mark.setAttribute('aria-label','تحديد العميل');
-    mark.onchange=()=>{const n={...c,mark:mark.checked};if(store(data.map(x=>x===c?n:x))){if(editing===c)editing=n;render()}};
+    const mark=el('input');mark.type='checkbox';mark.className='mark';mark.checked=SEL.mode?SEL.ids.has(String(c.id)):!!c.mark;mark.setAttribute('aria-label','تحديد العميل');
+    mark.onchange=()=>{
+      if(SEL.mode){selUpdate();return}
+      const n={...c,mark:mark.checked};if(store(data.map(x=>x===c?n:x))){if(editing===c)editing=n;render()}
+    };
     const name=cell('الاسم',c.name,'wide');name.prepend(mark);
     a.append(name,cell('العنوان',c.address,'wide'));
     [['الرقم الأرضي',c.land,8],['موبايل',c.mobile,11]].forEach(([label,num,size])=>a.append(phoneCellEl(label,num,size)));
@@ -896,6 +994,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
 <input type="file" id="pushSwFile" accept=".js,application/javascript" hidden>
 <div id="job" hidden><span id="jobText">تم 0 من 0</span><span class="jobBtns"><button type="button" id="jobPause">⏸ إيقاف مؤقت</button><button type="button" id="jobStop">✖ إيقاف</button></span></div>
 <input type="file" id="xlsxFile" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" multiple hidden>
+<button type="button" id="selBtnAdmin" class="selBtn">☑️ تحديد</button>
 <div id="table" class="cards"></div>
 <div id="delReq" hidden>
 <h2>طلب حذف من قاعدة البيانات</h2>
@@ -1061,7 +1160,12 @@ async function readXlsxRows(file){
   const cellOf=(label,value,cls)=>{const d=el('div');d.className='cell '+(cls||'');d.append(el('b',label+': '),el('bdi',value||''));return d};
   function cardFor(c){
     const a=el('article');
+    a.dataset.id=String(c.id);
+    const mk=el('input');mk.type='checkbox';mk.className='mark cardMark';mk.setAttribute('aria-label','تحديد السجل');
+    mk.checked=SEL.mode?SEL.ids.has(String(c.id)):false;
+    mk.onchange=()=>{if(SEL.mode)selUpdate()};
     a.append(cellOf('الاسم',c.name,'wide'),cellOf('العنوان',c.address,'wide'));
+    a.querySelector('.cell').prepend(mk);
     [['الرقم الأرضي',c.land,8],['موبايل',c.mobile,11]].forEach(([label,num,size])=>a.append(phoneCellEl(label,num,size)));
     const p=c.port?comb(c.port,c.brand).match(/مشط (\d+) على (\d+)/):null;
     const port=cellOf('بورت',c.port?c.port+' ('+(c.brand||'')+')':'');
@@ -1117,8 +1221,10 @@ async function readXlsxRows(file){
     }
     if(!rows.length)$('table').append(el('p',allRows.length?'مفيش نتايج.':'لسه مفيش سجلات.'));
   }
+  window.__draw=draw;
   let switching=false;
   const show=admin=>{
+    if(typeof selStop==='function'&&SEL.mode)selStop();
     try{localStorage.setItem('inAdmin',admin?'1':'0')}catch(e){}
     if(switching)return;
     switching=true;
