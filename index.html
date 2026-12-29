@@ -721,15 +721,12 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
 <button type="button" id="delLocal">🧹 حذف الكل من القائمة المحلية</button>
 <button type="button" id="saveBackup">💾 تنزيل نسخة Excel (xlsx)</button>
 <button type="button" id="pushApp">⬆️ رفع تحديث البرنامج</button>
-</div>
-<div id="pushBox" hidden style="display:flex;gap:8px;margin:0 0 10px"><input id="ghTok" type="password" autocomplete="off" placeholder="كود جيت هوب — مرة واحدة بس" style="flex:1;padding:11px;border-radius:12px;border:2px solid #5b4a85;background:#1b1724;color:#efe9ff;font-family:inherit;font-size:14px"><button type="button" id="ghTokSave" style="width:auto;padding:11px 14px">حفظ</button></div>
-<div style="display:none">
 <button type="button" id="renum">🔢 ترقيم الكل من 1</button>
 </div>
-</div>
+<div id="pushBox" hidden style="display:flex;gap:8px;margin:0 0 10px"><input id="ghTok" type="password" autocomplete="off" placeholder="كود جيت هوب — مرة واحدة بس" style="flex:1;padding:11px;border-radius:12px;border:2px solid #5b4a85;background:#1b1724;color:#efe9ff;font-family:inherit;font-size:14px"><button type="button" id="ghTokSave" style="width:auto;padding:11px 14px">حفظ</button></div>
 <input type="file" id="pushFile" accept=".html,text/html" hidden>
 <div id="job" hidden><span id="jobText">تم 0 من 0</span><span class="jobBtns"><button type="button" id="jobPause">⏸ إيقاف مؤقت</button><button type="button" id="jobStop">✖ إيقاف</button></span></div>
-<input type="file" id="xlsxFile" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
+<input type="file" id="xlsxFile" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" multiple hidden>
 <div id="table" class="cards"></div>
 </section>
 <script>
@@ -1057,12 +1054,18 @@ async function readXlsxRows(file){
 
   $('impXlsx').onclick=()=>{if(busy())return;$('xlsxFile').value='';$('xlsxFile').click()};
   $('xlsxFile').onchange=async e=>{
-    const f=e.target.files&&e.target.files[0];
-    if(!f||busy())return;
-    let rows;
-    try{rows=await readXlsxRows(f)}
-    catch(err){return toast('مش قادر أقرا الملف: '+((err&&err.message)||'خطأ'))}
-    if(!rows.length)return toast('الملف مفيهوش عملاء');
+    const files=Array.prototype.slice.call(e.target.files||[]);
+    if(!files.length||busy())return;
+    let rows=[];
+    for(let i=0;i<files.length;i++){
+      try{
+        const part=await readXlsxRows(files[i]);
+        rows=rows.concat(part);
+      }catch(err){
+        return toast('مش قادر أقرا الملف: '+files[i].name+' — '+((err&&err.message)||'خطأ'));
+      }
+    }
+    if(!rows.length)return toast('الملفات مفيهاش عملاء');
     importRows(rows);
   };
   const landKey=c=>String((c&&c.land)||'').replace(/[^0-9]/g,'');
