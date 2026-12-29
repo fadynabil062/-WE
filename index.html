@@ -147,7 +147,8 @@ body.drawerOpen{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 #askOut .btns button[value=yes]{background:linear-gradient(135deg,#c62828,#7b1010);border-color:#e53935;color:#fff}
 #askOut .btns button[value=no]{background:linear-gradient(135deg,#3a3444,#221f2a)}
 .day #askOut .btns button[value=no]{background:linear-gradient(135deg,#fff8e1,#e6c566);color:#3b2f0b}
-#drLogout{margin-top:auto;background:linear-gradient(135deg,#8a1c1c,#3a0f0f);border-color:#c00;color:#fff;box-shadow:0 4px 14px #c0000033}
+#drHome{margin-top:auto;background:linear-gradient(135deg,#6b4fa8,#3a2a63);border-color:#8b6cc4;color:#fff;box-shadow:0 4px 14px #00000033}
+#drLogout{margin-top:10px;background:linear-gradient(135deg,#8a1c1c,#3a0f0f);border-color:#c00;color:#fff;box-shadow:0 4px 14px #c0000033}
 .tools{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
 @media(min-width:720px){.tools{grid-template-columns:repeat(4,1fr)}}
 .tools button{background:linear-gradient(135deg,#5c2d91,#2c2338);border:2px solid #8b6cc4;border-radius:14px;padding:11px 8px;font-size:14px;line-height:1.35;box-shadow:0 4px 14px #8b6cc455}
@@ -428,7 +429,7 @@ async function copyText(text,msg){
 function render(animate){
   $('count').textContent=data.length;
   const q=$('q').value.trim().toLowerCase();
-  const rows=data.filter(c=>!q||['name','land','address','mobile'].some(k=>String(c[k]||'').toLowerCase().includes(q)));
+  const rows=q?data.filter(c=>['name','land','address','mobile'].some(k=>String(c[k]||'').toLowerCase().includes(q))):[];
   $('list').replaceChildren(...rows.map(c=>{
     const a=el('article');
     if(animate!==false)a.classList.add('cardIn');
@@ -485,8 +486,12 @@ function render(animate){
       cloudRows.forEach(c=>{const k=cloudCard(c);if(animate!==false)k.classList.add('cardIn');$('list').append(k)});
     }
   }
+  if(!q){
+    $('list').append(el('p','اكتب اسم العميل أو رقمه في البحث فوق عشان تلاقيه.'));
+    return;
+  }
   if(!rows.length&&!cloudRows.length){
-    $('list').append(el('p',q?(sheetLoading?'بيدور كمان في قاعدة البيانات...':'مفيش نتايج.'):(data.length?'مفيش نتايج.':'لسه مفيش سجلات.')));
+    $('list').append(el('p',sheetLoading?'بيدور كمان في قاعدة البيانات...':'مفيش نتايج.'));
   }
 }
 function cloudCard(c){
@@ -541,6 +546,27 @@ function queueDraft(){clearTimeout(draftTimer);draftTimer=setTimeout(saveDraft,4
 form.addEventListener('input',queueDraft);
 form.addEventListener('change',queueDraft);
 
+// صوت خفيف لما العميل يتحفظ
+let AC=null;
+function chime(){
+  try{
+    const C=window.AudioContext||window.webkitAudioContext;
+    if(!C)return;
+    AC=AC||new C();
+    if(AC.state==='suspended')AC.resume();
+    const t=AC.currentTime;
+    [[880,0],[1174.66,0.085]].forEach(function(p){
+      const o=AC.createOscillator(),g=AC.createGain();
+      o.type='sine';o.frequency.value=p[0];
+      const st=t+p[1];
+      g.gain.setValueAtTime(0.0001,st);
+      g.gain.exponentialRampToValueAtTime(0.16,st+0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001,st+0.28);
+      o.connect(g);g.connect(AC.destination);
+      o.start(st);o.stop(st+0.3);
+    });
+  }catch(e){}
+}
 form.onsubmit=e=>{
   e.preventDefault();
   const c={brand:brand(),id:editing?editing.id:newId()};
@@ -549,7 +575,7 @@ form.onsubmit=e=>{
   c.mark=editing?editing.mark:false;
   const next=editing?data.map(x=>x===editing?c:x):[...data,c];
   const msg=editing?'تم حفظ التعديل':'تم حفظ العميل';
-  if(store(next)){clearDraft();form.reset();render();toast(msg)}
+  if(store(next)){clearDraft();form.reset();render();toast(msg);chime()}
 };
 form.onreset=()=>{editing=null;$('result').textContent='مشط\nعلى';$('submit').textContent='حفظ';clearDraft()};
 loadDraft();
@@ -706,6 +732,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
 <aside id="drawer" aria-hidden="true">
 <h2 id="drTitle">القائمة</h2>
 <nav></nav>
+<button type="button" id="drHome">🏠 الصفحة الرئيسية</button>
 <button type="button" id="drLogout">🚪 تسجيل الخروج</button>
 </aside>
 <dialog id="askOut"><form method="dialog">
@@ -1268,6 +1295,11 @@ async function readXlsxRows(file){
   overlay.onclick=closeDrawer;
   $('adminTheme').onclick=()=>window.toggleTheme();
   if(window.applyTheme)window.applyTheme(document.documentElement.classList.contains('day'));
+
+  $('drHome').onclick=()=>{
+    closeDrawer();
+    setTimeout(()=>show(false),260);
+  };
 
   $('drLogout').onclick=()=>{
     const dlg=$('askOut');dlg.returnValue='';
