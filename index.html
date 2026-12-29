@@ -45,7 +45,7 @@ article a{color:#fff}
 dialog{background:#242028;color:#fff;border:2px solid #8b6cc4;border-radius:14px}
 dialog::backdrop{background:transparent}
 dialog{box-shadow:0 12px 34px #0009}
-#login{margin:10vh auto auto;max-height:calc(100% - 12vh);overflow:visible}
+
 #q{width:100%;margin-bottom:6px}
 #toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#5c2d91;padding:8px 18px;border-radius:20px;opacity:0;pointer-events:none;white-space:nowrap;transition:opacity .3s}
 #toast.show{opacity:1}
@@ -76,6 +76,8 @@ article{display:grid;grid-template-columns:1fr 1fr;gap:6px;border:1px solid #999
 .mark{appearance:none;width:22px;height:22px;padding:0;margin:0 0 0 8px;border-radius:50%;vertical-align:middle}
 .mark:checked{background:#8b6cc4}
 .phone{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.phone.multi{flex-direction:column;align-items:stretch}
+.phoneLine{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:5px}
 article a.call,.day article a.call{flex:none;background:#1e7e3a;color:#fff;text-decoration:none;border-radius:20px;padding:3px 18px}
 .actions{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 button.copy,.day button.copy{background:#5c2d91;color:#fff;border-color:#5c2d91}
@@ -154,6 +156,33 @@ body.drawerOpen{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 .day #job{background:#fffdf7;border-color:#c9a227}
 #jobText{font-size:15px}
 #jobPause{flex:none}
+#job .jobBtns{display:flex;gap:6px;flex:none}
+#jobStop{flex:none;background:#8a2436;border:2px solid #b4536a;color:#fff}
+.day #jobStop{background:#b23a4e;border-color:#8a2436;color:#fff}
+
+/* ===== شاشة دخول الأدمن ===== */
+#login{width:min(92vw,380px);padding:0;margin:auto;border:1px solid #6b4fa3;border-radius:24px;background:linear-gradient(165deg,#2b2439,#1a1622 65%);box-shadow:0 26px 60px #000a,inset 0 1px 0 #ffffff14;overflow:auto;max-height:94vh;-webkit-overflow-scrolling:touch}
+#login::backdrop{background:#0b0812cc;backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+#loginForm{padding:26px 22px 18px;display:flex;flex-direction:column;gap:13px;margin:0}
+.lgTop{text-align:center;margin:0 0 2px}
+#lgLogo{width:74px;height:74px;border-radius:50%;display:block;margin:0 auto 12px;box-shadow:0 10px 24px #0008,0 0 0 3px #8b6cc42e}
+.lgTitle{font-size:20px;font-weight:700;letter-spacing:.2px}
+.lgSub{font-size:13px;color:#a99cd0;margin-top:3px}
+.lgField{position:relative;display:flex;align-items:center;background:#191521;border:1.5px solid #4b3d6e;border-radius:15px;transition:border-color .2s,box-shadow .2s}
+.lgField:focus-within{border-color:#a98bff;box-shadow:0 0 0 4px #7b4fd01f}
+.lgField input{flex:1;width:100%;background:transparent;border:0;outline:0;color:#fff;font-family:inherit;font-size:16px;padding:15px 6px 15px 14px}
+.lgField input::placeholder{color:#7d7399}
+.lgIco{width:44px;text-align:center;font-size:16px;opacity:.7;flex:none}
+#loginError{min-height:17px;margin:0;font-size:13px;color:#ff8f8f;text-align:center;line-height:1.4}
+.lgGo{padding:15px;border:0;border-radius:15px;font-family:inherit;font-size:16px;font-weight:700;color:#fff;background:linear-gradient(135deg,#8a5cf0,#5c2d91);box-shadow:0 10px 26px #5c2d9159;letter-spacing:.2px}
+.lgGo:active{filter:brightness(1.12)}
+.lgCancel{padding:8px;border:0;border-radius:12px;background:transparent;color:#9d92c4;font-family:inherit;font-size:14px}
+.day #login{background:linear-gradient(165deg,#fffdf8,#f2e9d2);border-color:#dcc78d;color:#3b2f0b;box-shadow:0 26px 60px #0003,inset 0 1px 0 #fff}
+.day .lgSub{color:#8b7a4a}
+.day .lgField{background:#fff;border-color:#dfd2a4}
+.day .lgField input{color:#3b2f0b}
+.day .lgField input::placeholder{color:#a2936a}
+.day .lgCancel{color:#8b7a4a}
 </style>
 </head>
 <body>
@@ -192,8 +221,6 @@ body.drawerOpen{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 <h2>السجلات والمحفوظات (<span id="count">0</span>)</h2>
 <input id="q" type="search" placeholder="بحث بالاسم أو الأرضي أو العنوان أو الموبايل">
 <div id="list"></div>
-<div class="row"><button type="button" id="link">⬆ رفع على جوجل</button><span id="sync" role="status"></span></div>
-<div class="row"><button id="backup">تنزيل نسخة احتياطية</button><label>استرجاع نسخة <input id="restore" type="file" accept=".json"></label></div>
 </main>
 
 <div id="toast" role="status"></div>
@@ -286,7 +313,7 @@ try{
   if(!Array.isArray(data))throw 0;
 }catch(e){data=[];broken=true;alert('تعذر قراءة المحفوظات، ومش هيتم الكتابة فوقها.')}
 
-const API_URL='https://script.google.com/macros/s/AKfycbwzgrjYXn6vJa8ZlOh4tL6V5P8aQdJeLIF6_HhXKudnRho-5ZGhGcPuhBNIilEp5yPJ/exec';
+const API_URL='https://script.google.com/macros/s/AKfycbz7uzF3m7Sg0s8J9tZye394Ssl8d_dQ_c8pBtMbTUd5M-UQ_wjtIPQKBjQt309fgVuf/exec';
 let TOKEN='',ROLE='',TUSER='',AUTH_EXP=0;
 try{const a=JSON.parse(localStorage.getItem('auth')||'null');if(a&&a.token&&a.exp>Date.now()){TOKEN=a.token;ROLE=a.role||'';TUSER=a.user||'';AUTH_EXP=a.exp}}catch(e){}
 function saveAuth(){try{localStorage.setItem('auth',JSON.stringify({token:TOKEN,role:ROLE,user:TUSER,exp:AUTH_EXP}))}catch(e){}}
@@ -313,7 +340,7 @@ function remapId(from,to){
 const same=c=>JSON.stringify(FIELDS.concat('brand','date').map(k=>c[k]||''));
 let outbox=[], sending=false;
 try{outbox=JSON.parse(lsGet('outbox'))||[]}catch(e){}
-function syncStatus(msg){$('sync').textContent=msg||(outbox.length?'في انتظار الرفع: '+outbox.length:'كله مرفوع على جوجل ✓')}
+function syncStatus(msg){const s=$('sync');if(!s)return;s.textContent=msg||(outbox.length?'في انتظار الرفع: '+outbox.length:'كله مرفوع على جوجل ✓')}
 function queue(action,customer){
   outbox=outbox.filter(x=>x.customer.id!==customer.id);
   outbox.push({action,customer});
@@ -355,6 +382,34 @@ function store(next){
   data=next;flush();return true;
 }
 function el(tag,text){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n}
+function numButton(n){const b=el('button',n);b.type='button';b.className='numcopy';b.onclick=()=>copyText(n,'تم نسخ الرقم');return b}
+function callLink(n){const a=el('a','📞 اتصال');a.href='tel:'+n;a.className='call';return a}
+function splitPhones(v,size){
+  const s=String(v==null?'':v).replace(/[\u0660-\u0669\u06F0-\u06F9]/g,d=>String.fromCharCode(d.charCodeAt(0)&15)).trim();
+  if(!s)return [];
+  const bySep=s.split(/[\s,\u060C/\\|;]+/).map(x=>x.replace(/[^0-9]/g,'')).filter(Boolean);
+  if(bySep.length>1)return bySep;
+  const d=s.replace(/[^0-9]/g,'');
+  if(!d)return [];
+  size=size||11;
+  if(d.length>size&&d.length%size===0){const out=[];for(let i=0;i<d.length;i+=size)out.push(d.slice(i,i+size));return out}
+  return [d];
+}
+function phoneCellEl(label,num,size){
+  const d=el('div');d.className='cell wide phone';
+  const nums=splitPhones(num,size);
+  const b=el('b',label+': ');
+  if(nums.length<=1){
+    const t=el('span');t.append(b);
+    if(nums[0]){t.append(numButton(nums[0]));d.append(t,callLink(nums[0]))}
+    else d.append(t);
+    return d;
+  }
+  d.classList.add('multi');d.append(b);
+  nums.forEach(function(n){const ln=el('span');ln.className='phoneLine';ln.append(numButton(n),callLink(n));d.append(ln)});
+  return d;
+}
+
 function showDlg(d){d.classList.remove('dlgIn');void d.offsetWidth;d.classList.add('dlgIn');d.showModal()}
 function line(box,label,value,tel){
   if(!value)return;
@@ -385,14 +440,7 @@ function render(animate){
     mark.onchange=()=>{const n={...c,mark:mark.checked};if(store(data.map(x=>x===c?n:x))){if(editing===c)editing=n;render()}};
     const name=cell('الاسم',c.name,'wide');name.prepend(mark);
     a.append(name,cell('العنوان',c.address,'wide'));
-    [['الرقم الأرضي',c.land],['موبايل',c.mobile]].forEach(([label,num])=>{
-      const d=el('div');d.className='cell wide phone';
-      const t=el('span');t.append(el('b',label+': '));
-      if(num){const n=el('button',num);n.type='button';n.className='numcopy';n.onclick=()=>copyText(num,'تم نسخ الرقم');t.append(n)}
-      d.append(t);
-      if(num){const call=el('a','📞 اتصال');call.href='tel:'+num;call.className='call';d.append(call)}
-      a.append(d);
-    });
+    [['الرقم الأرضي',c.land,8],['موبايل',c.mobile,11]].forEach(([label,num,size])=>a.append(phoneCellEl(label,num,size)));
     const p=c.port?comb(c.port,c.brand).match(/مشط (\d+) على (\d+)/):null;
     const port=cell('بورت',c.port?c.port+' ('+c.brand+')':'');
     [['مشط',p&&p[1]],['على',p&&p[2]]].forEach(([l,v])=>{const d=el('div');d.append(el('b',l+': '),el('bdi',v||''));port.append(d)});
@@ -401,6 +449,7 @@ function render(animate){
     row.className='actions wide';copy.className='copy';del.className='del';
     const text=[...a.querySelectorAll('.cell')].map(d=>{
       const k=d.cloneNode(true);k.querySelectorAll('.call,.mark').forEach(x=>x.remove());
+      k.querySelectorAll('.phoneLine').forEach((ln,i)=>{if(i)ln.insertBefore(document.createTextNode('\n'),ln.firstChild)});
       return [...k.childNodes].map(x=>(x.nodeName==='DIV'?'\n':'')+x.textContent).join('');
     }).join('\n');
     copy.onclick=()=>copyText(text,'تم النسخ');
@@ -444,14 +493,7 @@ function cloudCard(c){
   const a=el('article');
   const cell=(label,value,cls)=>{const d=el('div');d.className='cell '+(cls||'');d.append(el('b',label+': '),el('bdi',value||''));return d};
   a.append(cell('الاسم',c.name,'wide'),cell('العنوان',c.address,'wide'));
-  [['الرقم الأرضي',c.land],['موبايل',c.mobile]].forEach(([label,num])=>{
-    const d=el('div');d.className='cell wide phone';
-    const t=el('span');t.append(el('b',label+': '));
-    if(num){const n=el('button',num);n.type='button';n.className='numcopy';n.onclick=()=>copyText(num,'تم نسخ الرقم');t.append(n)}
-    d.append(t);
-    if(num){const call=el('a','📞 اتصال');call.href='tel:'+num;call.className='call';d.append(call)}
-    a.append(d);
-  });
+  [['الرقم الأرضي',c.land,8],['موبايل',c.mobile,11]].forEach(([label,num,size])=>a.append(phoneCellEl(label,num,size)));
   const p=c.port?comb(c.port,c.brand).match(/مشط (\d+) على (\d+)/):null;
   const port=cell('بورت',c.port?c.port+' ('+(c.brand||'')+')':'');
   [['مشط',p&&p[1]],['على',p&&p[2]]].forEach(([l,v])=>{const d=el('div');d.append(el('b',l+': '),el('bdi',v||''));port.append(d)});
@@ -459,6 +501,7 @@ function cloudCard(c){
   const badge=el('div','من قاعدة البيانات');badge.className='srcBadge wide';a.append(badge);
   const text=[...a.querySelectorAll('.cell')].map(d=>{
     const k=d.cloneNode(true);k.querySelectorAll('.call').forEach(x=>x.remove());
+    k.querySelectorAll('.phoneLine').forEach((ln,i)=>{if(i)ln.insertBefore(document.createTextNode('\n'),ln.firstChild)});
     return [...k.childNodes].map(x=>(x.nodeName==='DIV'?'\n':'')+x.textContent).join('');
   }).join('\n');
   const copy=el('button','نسخ'), add=el('button','إضافة للليستة'), row=el('div');
@@ -471,6 +514,33 @@ function cloudCard(c){
   row.append(add,copy);a.append(row);
   return a;
 }
+// حفظ تلقائي للي بيتكتب في الفورم (لو الصفحة اتحدثت بالغلط)
+const DRAFT='draft';
+function saveDraft(){
+  if(editing)return;
+  const o={};
+  FIELDS.forEach(k=>{const f=$(k);if(f)o[k]=f.value});
+  const b=form.querySelector('input[name="brand"]:checked');
+  o.brand=b?b.value:'';
+  try{localStorage.setItem(DRAFT,JSON.stringify(o))}catch(e){}
+}
+function clearDraft(){try{localStorage.removeItem(DRAFT)}catch(e){}}
+function loadDraft(){
+  if(editing)return;
+  let o=null;
+  try{o=JSON.parse(localStorage.getItem(DRAFT)||'null')}catch(e){}
+  if(!o)return;
+  if(!(o.name||o.address||o.land||o.mobile||o.notes||o.port))return;
+  FIELDS.forEach(k=>{if(o[k]!==undefined&&$(k))$(k).value=o[k]});
+  if(o.brand){const r=form.querySelector('input[name="brand"][value="'+o.brand+'"]');if(r)r.checked=true}
+  syncCab();calc();
+  toast('رجّعت اللي كنت كاتبه');
+}
+let draftTimer=null;
+function queueDraft(){clearTimeout(draftTimer);draftTimer=setTimeout(saveDraft,400)}
+form.addEventListener('input',queueDraft);
+form.addEventListener('change',queueDraft);
+
 form.onsubmit=e=>{
   e.preventDefault();
   const c={brand:brand(),id:editing?editing.id:newId()};
@@ -479,29 +549,17 @@ form.onsubmit=e=>{
   c.mark=editing?editing.mark:false;
   const next=editing?data.map(x=>x===editing?c:x):[...data,c];
   const msg=editing?'تم حفظ التعديل':'تم حفظ العميل';
-  if(store(next)){form.reset();render();toast(msg)}
+  if(store(next)){clearDraft();form.reset();render();toast(msg)}
 };
-form.onreset=()=>{editing=null;$('result').textContent='مشط\nعلى';$('submit').textContent='حفظ'};
-$('backup').onclick=()=>{
-  const a=el('a');
-  a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));
-  a.download='backup.json';a.click();
-};
-$('restore').onchange=async e=>{
-  try{
-    const d=JSON.parse(await e.target.files[0].text());
-    if(!Array.isArray(d)||!d.every(c=>c&&typeof c.name==='string'))throw 0;
-    // يضيف السجلات الناقصة بس، من غير ما يمسح الموجود
-    const have=new Set(data.map(same)), ids=new Set(data.map(c=>c.id));
-    if(store([...data,...d.filter(c=>!have.has(same(c))&&!ids.has(c.id))])){form.reset();render()}
-  }catch(x){alert('الملف مش نسخة احتياطية سليمة.')}
-  e.target.value='';
-};
+form.onreset=()=>{editing=null;$('result').textContent='مشط\nعلى';$('submit').textContent='حفظ';clearDraft()};
+loadDraft();
+window.addEventListener('DOMContentLoaded',function(){try{const lg=$('lgLogo'),lgo=$('logo');if(lg&&lgo&&!lg.src)lg.src=lgo.src}catch(e){}});
+// تسخين الاتصال بجوجل عشان الدخول يبقى أسرع
+window.addEventListener('load',function(){setTimeout(function(){try{fetch(API_URL,{method:'GET',mode:'no-cors',cache:'no-store'}).catch(function(){})}catch(e){}},900)});
 if(!broken&&data.some(c=>!c.id)){
   data.forEach(c=>{if(!c.id){c.id=newId();queue('save',c)}});
   lsSet(KEY,JSON.stringify(data));
 }
-$('link').onclick=flush;
 addEventListener('online',flush);
 // منع سحب الصفحة لتحت من أولها إنه يعمل تحديث مفاجئ
 let _ty=0;
@@ -533,6 +591,83 @@ form.addEventListener('focusin',e=>{
   setTimeout(fn,300);setTimeout(fn,650);
 });
 render();flush();
+// ===== تصدير Excel (xlsx) من غير مكتبات =====
+var CRC_T=null;
+function crc32(u8){
+  if(!CRC_T){CRC_T=new Uint32Array(256);for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;CRC_T[n]=c>>>0}}
+  var crc=0xFFFFFFFF;
+  for(var i=0;i<u8.length;i++)crc=(crc>>>8)^CRC_T[(crc^u8[i])&0xFF];
+  return (crc^0xFFFFFFFF)>>>0;
+}
+function zipStore(files){
+  var enc=new TextEncoder(),chunks=[],central=[],offset=0;
+  files.forEach(function(f){
+    var name=enc.encode(f.name),data=f.data,crc=crc32(data);
+    var lh=new Uint8Array(30+name.length),dv=new DataView(lh.buffer);
+    dv.setUint32(0,0x04034b50,true);dv.setUint16(4,20,true);dv.setUint16(6,0x0800,true);dv.setUint16(8,0,true);
+    dv.setUint32(14,crc,true);dv.setUint32(18,data.length,true);dv.setUint32(22,data.length,true);
+    dv.setUint16(26,name.length,true);
+    lh.set(name,30);chunks.push(lh,data);
+    var ch=new Uint8Array(46+name.length),cv=new DataView(ch.buffer);
+    cv.setUint32(0,0x02014b50,true);cv.setUint16(4,20,true);cv.setUint16(6,20,true);cv.setUint16(8,0x0800,true);
+    cv.setUint32(16,crc,true);cv.setUint32(20,data.length,true);cv.setUint32(24,data.length,true);
+    cv.setUint16(28,name.length,true);cv.setUint32(42,offset,true);
+    ch.set(name,46);central.push(ch);
+    offset+=lh.length+data.length;
+  });
+  var cdSize=central.reduce(function(a,b){return a+b.length},0);
+  var eocd=new Uint8Array(22),ev=new DataView(eocd.buffer);
+  ev.setUint32(0,0x06054b50,true);ev.setUint16(8,files.length,true);ev.setUint16(10,files.length,true);
+  ev.setUint32(12,cdSize,true);ev.setUint32(16,offset,true);
+  return new Blob(chunks.concat(central,[eocd]),{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+function xmlEsc(s){
+  return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function colName(n){
+  var s='';
+  while(n>0){var m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=Math.floor((n-1)/26)}
+  return s;
+}
+function xlsxBlob(headers,rows){
+  var enc=new TextEncoder();
+  var sheet='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+    '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>';
+  function rowXml(r,vals){
+    var x='<row r="'+r+'">';
+    for(var c=0;c<vals.length;c++){
+      var v=String(vals[c]==null?'':vals[c]);
+      x+='<c r="'+colName(c+1)+r+'" t="inlineStr"><is><t xml:space="preserve">'+xmlEsc(v)+'</t></is></c>';
+    }
+    return x+'</row>';
+  }
+  sheet+=rowXml(1,headers);
+  for(var i=0;i<rows.length;i++)sheet+=rowXml(i+2,rows[i]);
+  sheet+='</sheetData></worksheet>';
+  var files=[
+    {name:'[Content_Types].xml',data:enc.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+      '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'+
+      '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'+
+      '<Default Extension="xml" ContentType="application/xml"/>'+
+      '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'+
+      '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'+
+      '</Types>')},
+    {name:'_rels/.rels',data:enc.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+      '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+
+      '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>'+
+      '</Relationships>')},
+    {name:'xl/workbook.xml',data:enc.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+      '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'+
+      '<sheets><sheet name="agendaData" sheetId="1" r:id="rId1"/></sheets></workbook>')},
+    {name:'xl/_rels/workbook.xml.rels',data:enc.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+      '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+
+      '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>'+
+      '</Relationships>')},
+    {name:'xl/worksheets/sheet1.xml',data:enc.encode(sheet)}
+  ];
+  return zipStore(files);
+}
+// ===== نهاية تصدير Excel =====
 </script>
 <script>
 (()=>{
@@ -553,11 +688,16 @@ render();flush();
 if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
 </script>
 <dialog id="login"><form id="loginForm" autocomplete="off">
-<h2>تسجيل دخول</h2>
-<p><input id="user" placeholder="اسم المستخدم" aria-label="اسم المستخدم" required></p>
-<p><input id="pass" type="password" inputmode="numeric" placeholder="كلمة المرور" aria-label="كلمة المرور" required></p>
+<div class="lgTop">
+<img id="lgLogo" alt="">
+<div class="lgTitle">لوحة التحكم</div>
+<div class="lgSub">دخول الأدمن</div>
+</div>
+<div class="lgField"><span class="lgIco">👤</span><input id="user" placeholder="اسم المستخدم" aria-label="اسم المستخدم" required></div>
+<div class="lgField"><span class="lgIco">🔒</span><input id="pass" type="password" inputmode="numeric" placeholder="كلمة المرور" aria-label="كلمة المرور" required></div>
 <p id="loginError" role="alert"></p>
-<button>تسجيل دخول</button> <button type="button" id="loginCancel">إلغاء</button>
+<button type="submit" class="lgGo">دخول</button>
+<button type="button" id="loginCancel" class="lgCancel">إلغاء</button>
 </form></dialog>
 <section id="admin" hidden>
 <button type="button" id="menuBtn" aria-label="القائمة">☰</button>
@@ -574,15 +714,21 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
 </form></dialog>
 <h1>قاعدة بيانات الأدمن (<span id="adminCount">0</span>)</h1>
 <input id="adminQ" type="search" placeholder="بحث في كل البيانات">
-<div class="row"><button type="button" id="cloud">تحميل بيانات الفريق من جوجل</button><button type="button" id="csv">تنزيل Excel (CSV)</button><button type="button" id="logout">خروج</button></div>
+<div class="row"><button type="button" id="cloud">تحميل بيانات الفريق من جوجل</button></div>
 <div class="tools">
 <button type="button" id="impXlsx">📥 إضافة نسخ إكسل</button>
 <button type="button" id="delAll">🗑 حذف الكل من قاعدة البيانات</button>
 <button type="button" id="delLocal">🧹 حذف الكل من القائمة المحلية</button>
-<button type="button" id="saveBackup">💾 حفظ باك اب</button>
+<button type="button" id="saveBackup">💾 تنزيل نسخة Excel (xlsx)</button>
+<button type="button" id="pushApp">⬆️ رفع تحديث البرنامج</button>
+</div>
+<div id="pushBox" hidden style="display:flex;gap:8px;margin:0 0 10px"><input id="ghTok" type="password" autocomplete="off" placeholder="كود جيت هوب — مرة واحدة بس" style="flex:1;padding:11px;border-radius:12px;border:2px solid #5b4a85;background:#1b1724;color:#efe9ff;font-family:inherit;font-size:14px"><button type="button" id="ghTokSave" style="width:auto;padding:11px 14px">حفظ</button></div>
+<div style="display:none">
 <button type="button" id="renum">🔢 ترقيم الكل من 1</button>
 </div>
-<div id="job" hidden><span id="jobText">تم 0 من 0</span><button type="button" id="jobPause">⏸ إيقاف مؤقت</button></div>
+</div>
+<input type="file" id="pushFile" accept=".html,text/html" hidden>
+<div id="job" hidden><span id="jobText">تم 0 من 0</span><span class="jobBtns"><button type="button" id="jobPause">⏸ إيقاف مؤقت</button><button type="button" id="jobStop">✖ إيقاف</button></span></div>
 <input type="file" id="xlsxFile" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
 <div id="table" class="cards"></div>
 </section>
@@ -638,6 +784,10 @@ const HEADMAP_RAW={
   'التاريخ':'date','تاريخ الحفظ':'date','date':'date',
   'ملاحظات':'notes','notes':'notes'
 };
+function mapHead(s){
+  const n=normHead(s);
+  return HEADMAP[n]||HEADMAP[n.replace(/^ال/,'')]||'';
+}
 const HEADMAP={};
 Object.keys(HEADMAP_RAW).forEach(function(k){HEADMAP[normHead(k)]=HEADMAP_RAW[k]});
 
@@ -650,7 +800,11 @@ function cleanCell(v,key){
   v=String(v==null?'':v).replace(/^\s+|\s+$/g,'');
   if(!v)return '';
   if(key==='date'&&/^\d+(\.\d+)?$/.test(v))return excelSerial(v);
-  if(['land','mobile','port','box','term','inn'].includes(key))return english(v).replace(/[^0-9]/g,'');
+  if(key==='land'||key==='mobile'){
+    const parts=String(v).split(/[\s,\/\\|;\u060C]+/).map(x=>english(x).replace(/[^0-9]/g,'')).filter(Boolean);
+    return parts.join(' / ');
+  }
+  if(['port','box','term','inn'].includes(key))return english(v).replace(/[^0-9]/g,'');
   return english(v);
 }
 async function readXlsxRows(file){
@@ -702,7 +856,7 @@ async function readXlsxRows(file){
   if(!rows.length)return [];
   let header=null,headIdx=-1;
   for(let i=0;i<Math.min(rows.length,5);i++){
-    const mapped=rows[i].map(h=>HEADMAP[normHead(h)]||'');
+    const mapped=rows[i].map(h=>mapHead(h));
     if(mapped.filter(Boolean).length>=2){header=mapped;headIdx=i;break}
   }
   const out=[];
@@ -737,20 +891,14 @@ async function readXlsxRows(file){
   function cardFor(c){
     const a=el('article');
     a.append(cellOf('الاسم',c.name,'wide'),cellOf('العنوان',c.address,'wide'));
-    [['الرقم الأرضي',c.land],['موبايل',c.mobile]].forEach(([label,num])=>{
-      const d=el('div');d.className='cell wide phone';
-      const t=el('span');t.append(el('b',label+': '));
-      if(num){const n=el('button',num);n.type='button';n.className='numcopy';n.onclick=()=>copyText(num,'تم نسخ الرقم');t.append(n)}
-      d.append(t);
-      if(num){const call=el('a','📞 اتصال');call.href='tel:'+num;call.className='call';d.append(call)}
-      a.append(d);
-    });
+    [['الرقم الأرضي',c.land,8],['موبايل',c.mobile,11]].forEach(([label,num,size])=>a.append(phoneCellEl(label,num,size)));
     const p=c.port?comb(c.port,c.brand).match(/مشط (\d+) على (\d+)/):null;
     const port=cellOf('بورت',c.port?c.port+' ('+(c.brand||'')+')':'');
     [['مشط',p&&p[1]],['على',p&&p[2]]].forEach(([l,v])=>{const d=el('div');d.append(el('b',l+': '),el('bdi',v||''));port.append(d)});
     a.append(cellOf('كابينة',c.cab),cellOf('بوكس',c.box),cellOf('دخل',c.inn),cellOf('ترمينال',c.term),port,cellOf('التاريخ',c.date,'date'),cellOf('ملاحظات',c.notes,'wide'));
     const text=[...a.querySelectorAll('.cell')].map(d=>{
       const k=d.cloneNode(true);k.querySelectorAll('.call').forEach(x=>x.remove());
+      k.querySelectorAll('.phoneLine').forEach((ln,i)=>{if(i)ln.insertBefore(document.createTextNode('\n'),ln.firstChild)});
       return [...k.childNodes].map(x=>(x.nodeName==='DIV'?'\n':'')+x.textContent).join('');
     }).join('\n');
     const copy=el('button','نسخ'), del=el('button','حذف'), actions=el('div');
@@ -818,7 +966,7 @@ async function readXlsxRows(file){
     e.preventDefault();
     const btn=e.target.querySelector('button');
     $('loginError').textContent='';
-    if(btn)btn.disabled=true;
+    if(btn){btn.disabled=true;btn.dataset.t=btn.textContent;btn.textContent='جاري الدخول...'}
     try{
       const res=await fetch(API_URL,{method:'POST',body:JSON.stringify({action:'login',user:$('user').value.trim(),pass:$('pass').value})});
       const j=await res.json();
@@ -830,11 +978,9 @@ async function readXlsxRows(file){
       if(ROLE==='admin'){$('adminQ').value='';draw();show(true);ensureCloud(true)}
       else toast('تم الدخول: '+TUSER);
     }catch(err){$('loginError').textContent='تعذر الاتصال بجوجل'}
-    finally{if(btn)btn.disabled=false}
+    finally{if(btn){btn.disabled=false;btn.textContent=btn.dataset.t||'دخول'}}
   };
   $('adminQ').oninput=draw;
-  const doLogout=()=>{clearAuth();cloud=null;show(false)};
-  $('logout').onclick=doLogout;
   $('cloud').onclick=async()=>{
     toast('جاري التحميل...');
     try{
@@ -843,27 +989,27 @@ async function readXlsxRows(file){
       cloud=res.data;draw();toast('تم التحميل');
     }catch(e){toast('تعذر الاتصال بجوجل')}
   };
-  $('csv').onclick=()=>{
-    const cell=v=>{v=String(v||'');if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
-    const lines=[COLS.map(x=>x[1]),...all().map(c=>COLS.map(([k])=>c[k]))].map(r=>r.map(cell).join(','));
-    const a=el('a');
-    a.href=URL.createObjectURL(new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv'}));
-    a.download='customers.csv';a.click();
-  };
 
   let job=null;
   const sleep=ms=>new Promise(r=>setTimeout(r,ms));
   function setJob(text,paused){
-    $('job').hidden=false;$('jobText').textContent=text;$('jobPause').hidden=false;
+    $('job').hidden=false;$('jobText').textContent=text;$('jobPause').hidden=false;$('jobStop').hidden=false;
     $('jobPause').textContent=paused?'▶ استئناف':'⏸ إيقاف مؤقت';
   }
   function endJob(text){
-    $('jobText').textContent=text;$('jobPause').hidden=true;job=null;
+    $('jobText').textContent=text;$('jobPause').hidden=true;$('jobStop').hidden=true;job=null;
     setTimeout(()=>{$('job').hidden=true},1000);
   }
   function pausePoint(){
-    return new Promise(res=>{if(!job||!job.paused)return res();job.resume=res});
+    return new Promise(res=>{if(!job||job.cancelled||!job.paused)return res();job.resume=res});
   }
+  function jobStopped(){return !job||job.cancelled}
+  $('jobStop').onclick=()=>{
+    if(!job)return;
+    job.cancelled=true;
+    if(job.resume){const r=job.resume;job.resume=null;r()}
+    endJob('اتوقفت العملية');
+  };
   $('jobPause').onclick=()=>{
     if(!job)return;
     job.paused=!job.paused;
@@ -873,7 +1019,7 @@ async function readXlsxRows(file){
   async function pushExternal(action,customer,tries){
     let last='';
     for(let i=0;i<(tries||20);i++){
-      if(!job)return {ok:false,error:'اتوقفت العملية'};
+      if(jobStopped())return {ok:false,error:'اتوقفت العملية'};
       try{
         const res=await api({action:action,customer:customer});
         if(res&&res.ok)return {ok:true,id:res.id};
@@ -921,7 +1067,7 @@ async function readXlsxRows(file){
   };
   const landKey=c=>String((c&&c.land)||'').replace(/[^0-9]/g,'');
   async function importRows(rows){
-    job={paused:false,resume:null};
+    job={paused:false,resume:null,cancelled:false};
     setJob('تم 0 من '+rows.length,false);
     const seen=new Set();
     let added=0,skipped=0,empty=0,failed=0;
@@ -932,10 +1078,39 @@ async function readXlsxRows(file){
       if(failed)t+=' — فشل '+failed;
       $('jobText').textContent=t;
     };
+    let batch=[];
+    async function sendBatch(){
+      if(!batch.length)return true;
+      const list=batch;batch=[];
+      let res=null;
+      try{res=await api({action:'saveMany',customers:list.map(r=>({id:'',name:r.name,address:r.address,land:r.land,mobile:r.mobile,cab:r.cab,box:r.box,term:r.term,inn:r.inn,port:r.port,brand:r.brand,date:r.date,notes:r.notes}))})}catch(e){res=null}
+      if(res&&res.ok&&Array.isArray(res.ids)){
+        list.forEach((r,i)=>{r.id=String(res.ids[i]||newId())});
+        if(!setLocal([...data,...list]))return false;
+        if(cloud)cloud=[...cloud,...list];
+        added+=list.length;
+        return true;
+      }
+      if(res&&res.error==='action'){
+        for(let k=0;k<list.length;k++){
+          const r=list[k];
+          const one=await pushExternal('save',r);
+          if(!one.ok){failed++;continue}
+          if(one.id)r.id=String(one.id);
+          if(!setLocal([...data,r]))return false;
+          if(cloud)cloud=[...cloud,r];
+          added++;
+        }
+        return true;
+      }
+      failed+=list.length;
+      return true;
+    }
     for(let i=0;i<rows.length;i++){
       await pausePoint();
+      if(jobStopped()){render();draw();return endJob('اتوقفت العملية')}
       const rec=Object.assign({},rows[i]);
-      const key=landKey(rec);
+      const key=landKey(rec)||(rec.mobile?'m:'+rec.mobile:'')||(rec.name?'n:'+rec.name:'');
       if(!key){empty++;tick(i);continue}
       const dup=seen.has(key)
         ||data.some(x=>landKey(x)===key)
@@ -945,13 +1120,13 @@ async function readXlsxRows(file){
       rec.id=newId();
       rec.mark=false;
       if(!rec.date)rec.date=new Date().toLocaleDateString('en-GB');
-      const r=await pushExternal('save',rec);
-      if(!r.ok){failed++;tick(i);continue}
-      if(r.id)rec.id=String(r.id);
-      if(!setLocal([...data,rec])){render();draw();return endJob('مش قادر أحفظ في المتصفح')}
-      if(cloud)cloud=[...cloud,rec];
-      added++;tick(i);
+      batch.push(rec);
+      if(batch.length>=50){
+        if(!await sendBatch()){render();draw();return endJob('مش قادر أحفظ في المتصفح')}
+      }
+      tick(i);
     }
+    if(!await sendBatch()){render();draw();return endJob('مش قادر أحفظ في المتصفح')}
     render();draw();flush();
     endJob('تم إضافة '+added+' من '+rows.length
       +(skipped?' — اتخطى '+skipped+' مكرر':'')
@@ -962,7 +1137,7 @@ async function readXlsxRows(file){
   $('renum').onclick=async()=>{
     if(busy())return;
     if(!await confirmAsk('أرقّم كل السجلات في جوجل من 1 بالترتيب؟'))return;
-    job={paused:false,resume:null};setJob('بترقم...',false);
+    job={paused:false,resume:null,cancelled:false};setJob('بترقم...',false);
     try{
       const res=await api({action:'renumber'});
       if(!res||!res.ok)return endJob('فشل الترقيم: '+((res&&res.error)||'خطأ'));
@@ -985,10 +1160,11 @@ async function readXlsxRows(file){
     const list=all().slice();
     if(!list.length)return toast('مفيش عملاء');
     if(!await confirmAsk('تحذف كل العملاء ('+list.length+') من قاعدة البيانات ومن الليستة نهائيًا؟'))return;
-    job={paused:false,resume:null};
+    job={paused:false,resume:null,cancelled:false};
     setJob('تم 0 من '+list.length,false);
     for(let i=0;i<list.length;i++){
       await pausePoint();
+      if(jobStopped()){render();draw();return endJob('اتوقفت العملية')}
       const c=list[i];
       const r=await pushExternal('delete',{id:c.id});
       if(!r.ok){render();draw();return endJob('وقفت عند '+(i+1)+' من '+list.length+' — '+r.error)}
@@ -1012,11 +1188,61 @@ async function readXlsxRows(file){
     if(busy())return;
     await ensureCloud();
     const list=all().slice();
+    if(!list.length)return toast('مفيش بيانات تتنزل');
+    const head=COLS.map(x=>x[1]);
+    const rows=list.map(c=>COLS.map(([k])=>c[k]==null?'':c[k]));
     const a=el('a');
-    a.href=URL.createObjectURL(new Blob([JSON.stringify(list)],{type:'application/json'}));
-    a.download='backup-'+new Date().toISOString().slice(0,10)+'.json';
+    a.href=URL.createObjectURL(xlsxBlob(head,rows));
+    a.download='agendaData-'+new Date().toISOString().slice(0,10)+'.xlsx';
     a.click();
-    toast('اتحفظ باك اب فيه '+list.length+' عميل');
+    setTimeout(()=>{try{URL.revokeObjectURL(a.href)}catch(e){}},4000);
+    toast('اتنزل ملف Excel فيه '+list.length+' عميل');
+  };
+
+  // ===== رفع تحديث البرنامج على جيت هوب من جوه البرنامج =====
+  const GH={owner:'fadynabil062',repo:'-WE',path:'index.html',branch:'main'};
+  function ghTok(){try{return localStorage.getItem('ghtoken')||''}catch(e){return ''}}
+  async function ghApi(url,opts){
+    const r=await fetch(url,opts);
+    let b=null;try{b=await r.json()}catch(e){}
+    return {ok:r.ok,status:r.status,body:b};
+  }
+  function ghHeaders(t){return {'Authorization':'Bearer '+t,'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'}}
+  function ghB64(buf){
+    const bytes=new Uint8Array(buf);let s='',chunk=0x8000;
+    for(let i=0;i<bytes.length;i+=chunk)s+=String.fromCharCode.apply(null,bytes.subarray(i,i+chunk));
+    return btoa(s);
+  }
+  $('pushApp').onclick=()=>{
+    if(busy())return;
+    if(!ghTok()){$('pushBox').hidden=false;try{$('ghTok').focus()}catch(e){}toast('حط كود جيت هوب مرة واحدة وبعدها مش هتحتاجه');return}
+    $('pushFile').value='';$('pushFile').click();
+  };
+  $('ghTokSave').onclick=()=>{
+    const t=($('ghTok').value||'').trim();
+    if(t.length<20)return toast('الكود قصير');
+    try{localStorage.setItem('ghtoken',t)}catch(e){}
+    $('ghTok').value='';$('pushBox').hidden=true;
+    toast('اتحفظ الكود ✓');
+    $('pushFile').value='';$('pushFile').click();
+  };
+  $('pushFile').onchange=async e=>{
+    const f=e.target.files&&e.target.files[0];
+    if(!f)return;
+    const tok=ghTok();if(!tok)return toast('مفيش كود جيت هوب');
+    const hdr=ghHeaders(tok);
+    toast('برفع الملف...');
+    try{
+      const base='https://api.github.com/repos/'+GH.owner+'/'+encodeURIComponent(GH.repo)+'/contents/'+GH.path;
+      const cur=await ghApi(base+'?ref='+GH.branch,{headers:hdr});
+      if(cur.status===401||cur.status===403){toast('الكود مرفوض أو منتهي — امسحه وجرب كود جديد');return}
+      let sha=null;if(cur.ok&&cur.body&&cur.body.sha)sha=cur.body.sha;
+      const body={message:'تحديث البرنامج '+new Date().toISOString().slice(0,16).replace('T',' '),content:ghB64(await f.arrayBuffer()),branch:GH.branch};
+      if(sha)body.sha=sha;
+      const put=await ghApi(base,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},hdr),body:JSON.stringify(body)});
+      if(put.ok)toast('تم الرفع ✓ استنى دقيقة والموقع يتحدث لوحده');
+      else toast('فشل الرفع: '+((put.body&&put.body.message)||('كود '+put.status)));
+    }catch(x){toast('تعذر الاتصال بجيت هوب')}
   };
 
   // ===== الشريط الجانبي =====
