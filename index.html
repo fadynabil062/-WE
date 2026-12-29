@@ -158,6 +158,8 @@ body.drawerOpen{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 #askOut .btns button[value=yes]{background:linear-gradient(135deg,#c62828,#7b1010);border-color:#e53935;color:#fff}
 #askOut .btns button[value=no]{background:linear-gradient(135deg,#3a3444,#221f2a)}
 .day #askOut .btns button[value=no]{background:linear-gradient(135deg,#fff8e1,#e6c566);color:#3b2f0b}
+#drPush{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+#drPush button{width:100%;padding:11px;border-radius:12px;font-family:inherit;font-size:14px;background:#2c2539;border:2px solid #6c4fa8;color:#cfc4f0}
 #drHome{margin-top:auto;background:linear-gradient(135deg,#6b4fa8,#3a2a63);border-color:#8b6cc4;color:#fff;box-shadow:0 4px 14px #00000033}
 #drLogout{margin-top:10px;background:linear-gradient(135deg,#8a1c1c,#3a0f0f);border-color:#c00;color:#fff;box-shadow:0 4px 14px #c0000033}
 .tools{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
@@ -836,6 +838,10 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
 <aside id="drawer" aria-hidden="true">
 <h2 id="drTitle">القائمة</h2>
 <nav></nav>
+<div id="drPush">
+<button type="button" id="pushApp">⬆️ رفع تحديث البرنامج</button>
+<button type="button" id="pushSw">⬆️ رفع sw.js</button>
+</div>
 <button type="button" id="drHome">🏠 الصفحة الرئيسية</button>
 <button type="button" id="drLogout">🚪 تسجيل الخروج</button>
 </aside>
@@ -851,11 +857,11 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
 <button type="button" id="delAll">🗑 حذف الكل من قاعدة البيانات</button>
 <button type="button" id="delLocal">🧹 حذف الكل من القائمة المحلية</button>
 <button type="button" id="saveBackup">💾 تنزيل نسخة Excel (xlsx)</button>
-<button type="button" id="pushApp">⬆️ رفع تحديث البرنامج</button>
 <button type="button" id="renum">🔢 ترقيم الكل من 1</button>
 </div>
 <div id="pushBox" hidden style="display:flex;gap:8px;margin:0 0 10px"><input id="ghTok" type="password" autocomplete="off" placeholder="كود جيت هوب — مرة واحدة بس" style="flex:1;padding:11px;border-radius:12px;border:2px solid #5b4a85;background:#1b1724;color:#efe9ff;font-family:inherit;font-size:14px"><button type="button" id="ghTokSave" style="width:auto;padding:11px 14px">حفظ</button></div>
-<input type="file" id="pushFile" accept=".html,.js,.json,text/html,application/javascript,application/json" hidden>
+<input type="file" id="pushFile" accept=".html,text/html" hidden>
+<input type="file" id="pushSwFile" accept=".js,application/javascript" hidden>
 <div id="job" hidden><span id="jobText">تم 0 من 0</span><span class="jobBtns"><button type="button" id="jobPause">⏸ إيقاف مؤقت</button><button type="button" id="jobStop">✖ إيقاف</button></span></div>
 <input type="file" id="xlsxFile" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" multiple hidden>
 <div id="table" class="cards"></div>
@@ -1372,18 +1378,39 @@ async function readXlsxRows(file){
     for(let i=0;i<bytes.length;i+=chunk)s+=String.fromCharCode.apply(null,bytes.subarray(i,i+chunk));
     return btoa(s);
   }
-  function ghPathFor(name){
-    const n=String(name||'').toLowerCase().replace(/\s+/g,'');
-    if(n==='sw.js')return 'sw.js';
-    if(n==='manifest.json')return 'manifest.json';
-    if(n==='icon-512.png')return 'icon-512.png';
-    if(n==='icon-maskable-512.png')return 'icon-maskable-512.png';
-    return GH.path;
+  function doUpload(f,path){
+    return (async()=>{
+      const tok=ghTok();if(!tok)return toast('مفيش كود جيت هوب');
+      const hdr=ghHeaders(tok);
+      toast('برفع الملف...');
+      try{
+        const base='https://api.github.com/repos/'+GH.owner+'/'+encodeURIComponent(GH.repo)+'/contents/'+encodeURIComponent(path);
+        const cur=await ghApi(base+'?ref='+GH.branch,{headers:hdr});
+        if(cur.status===401||cur.status===403){toast('الكود مرفوض أو منتهي — امسحه وجرب كود جديد');return}
+        let sha=null;if(cur.ok&&cur.body&&cur.body.sha)sha=cur.body.sha;
+        const body={message:'تحديث '+path+' '+new Date().toISOString().slice(0,16).replace('T',' '),content:ghB64(await f.arrayBuffer()),branch:GH.branch};
+        if(sha)body.sha=sha;
+        const put=await ghApi(base,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},hdr),body:JSON.stringify(body)});
+        if(put.ok)toast('تم رفع '+path+' ✓ استنى دقيقة والموقع يتحدث');
+        else toast('فشل الرفع: '+((put.body&&put.body.message)||('كود '+put.status)));
+      }catch(x){toast(x&&x.message==='timeout'?'الرفع خد وقت طويل — جرب تاني':'تعذر الاتصال بجيت هوب')}
+    })();
+  }
+  function needTok(){
+    if(ghTok())return true;
+    $('pushBox').hidden=false;try{$('ghTok').focus()}catch(e){}
+    toast('حط كود جيت هوب مرة واحدة وبعدها مش هتحتاجه');
+    return false;
   }
   $('pushApp').onclick=()=>{
     if(busy())return;
-    if(!ghTok()){$('pushBox').hidden=false;try{$('ghTok').focus()}catch(e){}toast('حط كود جيت هوب مرة واحدة وبعدها مش هتحتاجه');return}
+    if(!needTok())return;
     $('pushFile').value='';$('pushFile').click();
+  };
+  $('pushSw').onclick=()=>{
+    if(busy())return;
+    if(!needTok())return;
+    $('pushSwFile').value='';$('pushSwFile').click();
   };
   $('ghTokSave').onclick=()=>{
     const t=($('ghTok').value||'').trim();
@@ -1391,26 +1418,14 @@ async function readXlsxRows(file){
     try{localStorage.setItem('ghtoken',t)}catch(e){}
     $('ghTok').value='';$('pushBox').hidden=true;
     toast('اتحفظ الكود ✓');
-    $('pushFile').value='';$('pushFile').click();
   };
-  $('pushFile').onchange=async e=>{
+  $('pushFile').onchange=e=>{
     const f=e.target.files&&e.target.files[0];
-    if(!f)return;
-    const tok=ghTok();if(!tok)return toast('مفيش كود جيت هوب');
-    const hdr=ghHeaders(tok);
-    toast('برفع الملف...');
-    try{
-      const path=ghPathFor(f.name);
-      const base='https://api.github.com/repos/'+GH.owner+'/'+encodeURIComponent(GH.repo)+'/contents/'+encodeURIComponent(path);
-      const cur=await ghApi(base+'?ref='+GH.branch,{headers:hdr});
-      if(cur.status===401||cur.status===403){toast('الكود مرفوض أو منتهي — امسحه وجرب كود جديد');return}
-      let sha=null;if(cur.ok&&cur.body&&cur.body.sha)sha=cur.body.sha;
-      const body={message:'تحديث البرنامج '+new Date().toISOString().slice(0,16).replace('T',' '),content:ghB64(await f.arrayBuffer()),branch:GH.branch};
-      if(sha)body.sha=sha;
-      const put=await ghApi(base,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},hdr),body:JSON.stringify(body)});
-      if(put.ok)toast('تم الرفع ✓ استنى دقيقة والموقع يتحدث لوحده');
-      else toast('فشل الرفع: '+((put.body&&put.body.message)||('كود '+put.status)));
-    }catch(x){toast(x&&x.message==='timeout'?'الرفع خد وقت طويل — جرب تاني':'تعذر الاتصال بجيت هوب')}
+    if(f)doUpload(f,'index.html');
+  };
+  $('pushSwFile').onchange=e=>{
+    const f=e.target.files&&e.target.files[0];
+    if(f)doUpload(f,'sw.js');
   };
 
   // ===== الشريط الجانبي =====
