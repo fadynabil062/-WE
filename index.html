@@ -285,6 +285,7 @@ form.addEventListener('reset',()=>setTimeout(syncCab,0));
 syncCab();
 
 const english=s=>s.replace(/[٠-٩۰-۹]/g,d=>d.charCodeAt(0)&15);
+const normNum=s=>String(s==null?'':s).replace(/[٠-٩۰-۹]/g,d=>String(d.charCodeAt(0)&15));
 document.addEventListener('input',e=>{
   const t=e.target;
   if(!['INPUT','TEXTAREA'].includes(t.tagName)||t.type==='file'||t.type==='radio')return;
@@ -323,11 +324,17 @@ try{if(localStorage.getItem('inAdmin')==='1'){clearAuth();localStorage.setItem('
 function saveAuth(){try{localStorage.setItem('auth',JSON.stringify({token:TOKEN,role:ROLE,user:TUSER,exp:AUTH_EXP}))}catch(e){}}
 function clearAuth(){TOKEN='';ROLE='';TUSER='';AUTH_EXP=0;try{localStorage.removeItem('auth')}catch(e){}}
 let sheetCache=null,sheetLoading=false,sheetTried=false;
+const CLOUD_KEY='cloudCache';
+function saveCloud(list){
+  try{if(Array.isArray(list)&&list.length)localStorage.setItem(CLOUD_KEY,JSON.stringify(list))}catch(e){}
+}
+// نسخة محفوظة على الموبايل عشان البحث يشتغل من غير نت
+try{const cc=JSON.parse(localStorage.getItem(CLOUD_KEY)||'null');if(Array.isArray(cc)&&cc.length)sheetCache=cc}catch(e){}
 function ensureSheet(){
   if(sheetCache||sheetLoading||sheetTried||!TOKEN)return;
   sheetLoading=true;sheetTried=true;
   api({action:'list'})
-    .then(j=>{if(j&&j.ok&&Array.isArray(j.data))sheetCache=j.data})
+    .then(j=>{if(j&&j.ok&&Array.isArray(j.data)){sheetCache=j.data;saveCloud(sheetCache)}})
     .catch(()=>{})
     .then(()=>{sheetLoading=false;render(false)});
 }
@@ -432,9 +439,9 @@ async function copyText(text,msg){
 let shownMain=30,lastMainQ=null;
 function render(animate){
   $('count').textContent=data.length;
-  const q=$('q').value.trim().toLowerCase();
+  const q=normNum($('q').value.trim()).toLowerCase();
   if(animate!==false||q!==lastMainQ){lastMainQ=q;shownMain=30}
-  const matches=q?data.filter(c=>['name','land','address','mobile'].some(k=>String(c[k]||'').toLowerCase().includes(q))):[];
+  const matches=q?data.filter(c=>['name','land','address','mobile'].some(k=>normNum(c[k]).toLowerCase().includes(q))):[];
   const rows=matches.slice(0,shownMain);
   $('list').replaceChildren(...rows.map(c=>{
     const a=el('article');
@@ -484,9 +491,9 @@ function render(animate){
   let cloudRows=[];
   if(q){
     ensureSheet();
-    cloudRows=(sheetCache||[]).filter(c=>!data.some(d=>d.id===c.id)&&['name','land','address','mobile'].some(k=>String(c[k]||'').toLowerCase().includes(q)));
+    cloudRows=(sheetCache||[]).filter(c=>!data.some(d=>d.id===c.id)&&['name','land','address','mobile'].some(k=>normNum(c[k]).toLowerCase().includes(q)));
     if(cloudRows.length){
-      const h=el('h3','من قاعدة البيانات ('+cloudRows.length+')');
+      const h=el('h3',(navigator.onLine?'من قاعدة البيانات (':'من النسخة المحفوظة على الموبايل (')+cloudRows.length+')');
       h.className='cloudHead';
       $('list').append(h);
       cloudRows.forEach(c=>{const k=cloudCard(c);if(animate!==false)k.classList.add('cardIn');$('list').append(k)});
@@ -967,12 +974,12 @@ async function readXlsxRows(file){
   };
   let shown=1,lastAdminQ=null;
   function draw(reset){
-    const q=english($('adminQ').value.trim().toLowerCase());
+    const q=normNum(english($('adminQ').value.trim())).toLowerCase();
     const first=q?30:1;
     if(reset!==false||q!==lastAdminQ){lastAdminQ=q;shown=first}
     const allRows=all();
     $('adminCount').textContent=allRows.length;
-    const rows=q?allRows.filter(c=>COLS.some(([k])=>String(c[k]||'').toLowerCase().includes(q))):allRows.slice().sort((a,b)=>((Number(b.id)||0)-(Number(a.id)||0)));
+    const rows=q?allRows.filter(c=>COLS.some(([k])=>normNum(c[k]).toLowerCase().includes(q))):allRows.slice().sort((a,b)=>((Number(b.id)||0)-(Number(a.id)||0)));
     const view=rows.slice(0,shown);
     $('table').replaceChildren(...view.map(c=>cardFor(c)));
     if(rows.length>shown){
@@ -1033,7 +1040,7 @@ async function readXlsxRows(file){
     try{
       const res=await api({action:'list'});
       if(!res.ok)return toast('خطأ: '+res.error);
-      cloud=res.data;draw();toast('تم التحميل');
+      cloud=res.data;sheetCache=res.data;saveCloud(res.data);draw();toast('تم التحميل');
     }catch(e){toast('تعذر الاتصال بجوجل')}
   };
 
@@ -1096,7 +1103,7 @@ async function readXlsxRows(file){
     toast('بجيب بيانات قاعدة البيانات...');
     try{
       const res=await api({action:'list'});
-      if(res&&res.ok&&Array.isArray(res.data)){cloud=res.data;draw();return true}
+      if(res&&res.ok&&Array.isArray(res.data)){cloud=res.data;sheetCache=res.data;saveCloud(res.data);draw();return true}
       toast('مش قادر أجيب البيانات: '+((res&&res.error)||'خطأ'));
       return false;
     }catch(e){toast('تعذر الاتصال بجوجل');return false}
@@ -1163,6 +1170,7 @@ async function readXlsxRows(file){
       await pausePoint();
       if(jobStopped()){render();draw();return endJob('اتوقفت العملية')}
       const rec=Object.assign({},rows[i]);
+      ['land','mobile','cab','box','term','inn','port'].forEach(k=>{if(rec[k])rec[k]=normNum(rec[k])});
       const key=landKey(rec)||(rec.mobile?'m:'+rec.mobile:'')||(rec.name?'n:'+rec.name:'');
       if(!key){empty++;tick(i);continue}
       const dup=seen.has(key)
