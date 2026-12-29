@@ -318,6 +318,8 @@ try{
 const API_URL='https://script.google.com/macros/s/AKfycbz7uzF3m7Sg0s8J9tZye394Ssl8d_dQ_c8pBtMbTUd5M-UQ_wjtIPQKBjQt309fgVuf/exec';
 let TOKEN='',ROLE='',TUSER='',AUTH_EXP=0;
 try{const a=JSON.parse(localStorage.getItem('auth')||'null');if(a&&a.token&&a.exp>Date.now()){TOKEN=a.token;ROLE=a.role||'';TUSER=a.user||'';AUTH_EXP=a.exp}}catch(e){}
+// لو خرج من صفحة الأدمن من غير زر الشريط الجانبي، يتسجل خروجه لوحده
+try{if(localStorage.getItem('inAdmin')==='1'){clearAuth();localStorage.setItem('inAdmin','0')}}catch(e){}
 function saveAuth(){try{localStorage.setItem('auth',JSON.stringify({token:TOKEN,role:ROLE,user:TUSER,exp:AUTH_EXP}))}catch(e){}}
 function clearAuth(){TOKEN='';ROLE='';TUSER='';AUTH_EXP=0;try{localStorage.removeItem('auth')}catch(e){}}
 let sheetCache=null,sheetLoading=false,sheetTried=false;
@@ -963,13 +965,14 @@ async function readXlsxRows(file){
     data.forEach(c=>map.set(c.id,c));
     return Array.from(map.values());
   };
-  let shown=30,lastAdminQ=null;
+  let shown=1,lastAdminQ=null;
   function draw(reset){
     const q=english($('adminQ').value.trim().toLowerCase());
-    if(reset!==false||q!==lastAdminQ){lastAdminQ=q;shown=30}
+    const first=q?30:1;
+    if(reset!==false||q!==lastAdminQ){lastAdminQ=q;shown=first}
     const allRows=all();
     $('adminCount').textContent=allRows.length;
-    const rows=q?allRows.filter(c=>COLS.some(([k])=>String(c[k]||'').toLowerCase().includes(q))):allRows;
+    const rows=q?allRows.filter(c=>COLS.some(([k])=>String(c[k]||'').toLowerCase().includes(q))):allRows.slice().sort((a,b)=>((Number(b.id)||0)-(Number(a.id)||0)));
     const view=rows.slice(0,shown);
     $('table').replaceChildren(...view.map(c=>cardFor(c)));
     if(rows.length>shown){
@@ -982,6 +985,7 @@ async function readXlsxRows(file){
   }
   let switching=false;
   const show=admin=>{
+    try{localStorage.setItem('inAdmin',admin?'1':'0')}catch(e){}
     if(switching)return;
     switching=true;
     const cur=admin?document.querySelector('main'):$('admin');
@@ -1316,6 +1320,7 @@ async function readXlsxRows(file){
   if(window.applyTheme)window.applyTheme(document.documentElement.classList.contains('day'));
 
   $('drHome').onclick=()=>{
+    try{localStorage.setItem('inAdmin','0')}catch(e){}
     closeDrawer();
     setTimeout(()=>show(false),260);
   };
@@ -1324,6 +1329,7 @@ async function readXlsxRows(file){
     const dlg=$('askOut');dlg.returnValue='';
     dlg.onclose=()=>{
       if(dlg.returnValue!=='yes')return;
+      try{localStorage.setItem('inAdmin','0')}catch(e){}
       closeDrawer();clearAuth();cloud=null;show(false);
     };
     showDlg(dlg);
