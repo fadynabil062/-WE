@@ -307,6 +307,20 @@ syncCab();
 
 const english=s=>s.replace(/[٠-٩۰-۹]/g,d=>d.charCodeAt(0)&15);
 const normNum=s=>String(s==null?'':s).replace(/[٠-٩۰-۹]/g,d=>String(d.charCodeAt(0)&15));
+// العملاء اللي اتشالوا من الليست وباقيين في قاعدة البيانات (طلبات حذف)
+let hiddenIds=[],hiddenRecs={};
+try{hiddenIds=JSON.parse(localStorage.getItem('hiddenIds')||'[]');if(!Array.isArray(hiddenIds))hiddenIds=[]}catch(e){hiddenIds=[]}
+try{hiddenRecs=JSON.parse(localStorage.getItem('hiddenRecs')||'{}')||{}}catch(e){hiddenRecs={}}
+function saveHidden(){
+  try{localStorage.setItem('hiddenIds',JSON.stringify(hiddenIds));localStorage.setItem('hiddenRecs',JSON.stringify(hiddenRecs))}catch(e){}
+}
+function hideId(id,rec){
+  id=String(id);
+  if(rec)hiddenRecs[id]={name:rec.name||'',address:rec.address||'',land:rec.land||'',mobile:rec.mobile||''};
+  if(hiddenIds.indexOf(id)<0)hiddenIds.push(id);
+  saveHidden();
+}
+function unhideId(id){id=String(id);hiddenIds=hiddenIds.filter(x=>String(x)!==id);delete hiddenRecs[id];saveHidden()}
 document.addEventListener('input',e=>{
   const t=e.target;
   if(!['INPUT','TEXTAREA'].includes(t.tagName)||t.type==='file'||t.type==='radio')return;
@@ -519,7 +533,7 @@ function render(animate){
       d.onclose=()=>{
         if(d.returnValue==='yes'&&store(data.filter(x=>x!==c))){
           if(editing===c)form.reset();
-          hideId(c.id);
+          hideId(c.id,c);
           render();toast('اتحذف من الليستة');
         }
       };
@@ -1024,16 +1038,15 @@ async function readXlsxRows(file){
     actions.className='actions two wide';copy.className='copy';del.className='del';
     copy.onclick=()=>copyText(text,'تم النسخ');
     del.onclick=()=>{
-      $('askText').textContent='تحذف العميل '+c.name+'؟ هيتحذف من قاعدة البيانات ومن الليستة نهائيًا.';
+      $('askText').textContent='تشيل '+c.name+' من الليست؟ هيتحول لطلب حذف، ويفضل في قاعدة البيانات لحد ما توافق على حذفه من صفحة «طلب حذف».';
       const dlg=$('ask');dlg.returnValue='';
       dlg.onclose=()=>{
         if(dlg.returnValue!=='yes')return;
         const inLocal=data.some(x=>x.id===c.id);
         if(inLocal&&broken)return alert('مش هينفع الحذف: المحفوظات في المتصفح مش مقروءة.');
-        queue('delete',{id:c.id});
+        hideId(c.id,c);
         if(inLocal){if(!store(data.filter(x=>x.id!==c.id)))return;render()}
-        if(cloud)cloud=cloud.filter(x=>x.id!==c.id);
-        draw();flush();toast('اتحذف من قاعدة البيانات');
+        draw();toast('اتشال من الليست، وطلب الحذف مستني موافقتك');
       };
       showDlg(dlg);
     };
@@ -1404,18 +1417,17 @@ async function readXlsxRows(file){
   if(window.applyTheme)window.applyTheme(document.documentElement.classList.contains('day'));
 
   // ===== صفحة طلب حذف من قاعدة البيانات =====
-  let hiddenIds=[];
-  try{hiddenIds=JSON.parse(localStorage.getItem('hiddenIds')||'[]');if(!Array.isArray(hiddenIds))hiddenIds=[]}catch(e){hiddenIds=[]}
-  function saveHidden(){try{localStorage.setItem('hiddenIds',JSON.stringify(hiddenIds))}catch(e){}updateDelReqCount()}
-  function hideId(id){id=String(id);if(hiddenIds.indexOf(id)<0){hiddenIds.push(id);saveHidden()}}
-  function unhideId(id){id=String(id);hiddenIds=hiddenIds.filter(x=>String(x)!==id);saveHidden()}
   function updateDelReqCount(){
     const b=$('delReqOpen');
     if(b)b.textContent='🗑 طلب حذف ('+hiddenIds.length+')';
   }
   function findRec(id){
     const f=list=>(list||[]).find(c=>String(c.id)===String(id));
-    return f(data)||f(cloud)||f(sheetCache)||{id:String(id),name:'(مش موجود في النسخة المحفوظة)',address:'',land:'',mobile:''};
+    const hit=f(data)||f(cloud)||f(sheetCache);
+    if(hit)return hit;
+    const snap=hiddenRecs[String(id)];
+    if(snap)return Object.assign({id:String(id)},snap);
+    return {id:String(id),name:'(مفيش بيانات محفوظة)',address:'',land:'',mobile:''};
   }
   function delReqDraw(){
     const rows=hiddenIds.map(findRec);
