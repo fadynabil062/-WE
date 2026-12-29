@@ -7,8 +7,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#17131f">
-<link rel="icon" type="image/png" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" type="image/png" href="icon-512.png">
+<link rel="apple-touch-icon" href="icon-512.png">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 #logo{outline:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -331,6 +331,7 @@ function hideId(id,rec){
   saveHidden();
 }
 function unhideId(id){id=String(id);hiddenIds=hiddenIds.filter(x=>String(x)!==id);delete hiddenRecs[id];saveHidden()}
+let qTimer=null;
 document.addEventListener('input',e=>{
   const t=e.target;
   if(!['INPUT','TEXTAREA'].includes(t.tagName)||t.type==='file'||t.type==='radio')return;
@@ -341,7 +342,7 @@ document.addEventListener('input',e=>{
     t.value=v;t.setSelectionRange(p,p);
   }
   if(t.id==='port')calc();
-  if(t.id==='q')render(false);
+  if(t.id==='q'){clearTimeout(qTimer);qTimer=setTimeout(function(){render(false)},140)}
 });
 
 function comb(port,brand){
@@ -509,11 +510,11 @@ function monthLabel(k){
   const parts=k.split('-');
   return AR_MONTHS[parseInt(parts[1],10)-1]+' '+parts[0];
 }
-let shownMain=30,lastMainQ=null;
+let shownMain=30,shownCloud=10,lastMainQ=null;
 function render(animate){
   $('count').textContent=data.length;
   const q=normNum($('q').value.trim()).toLowerCase();
-  if(animate!==false||q!==lastMainQ){lastMainQ=q;shownMain=10}
+  if(animate!==false||q!==lastMainQ){lastMainQ=q;shownMain=10;shownCloud=10}
   const matches=q?data.filter(c=>['name','land','address','mobile'].some(k=>normNum(c[k]).toLowerCase().includes(q))):[];
   const rows=matches.slice(0,shownMain);
   const buildCard=c=>{
@@ -601,7 +602,13 @@ function render(animate){
       const h=el('h3',(navigator.onLine?'من قاعدة البيانات (':'من النسخة المحفوظة على الموبايل (')+cloudRows.length+')');
       h.className='cloudHead';
       $('list').append(h);
-      cloudRows.forEach(c=>{const k=cloudCard(c);if(animate!==false)k.classList.add('cardIn');$('list').append(k)});
+      cloudRows.slice(0,shownCloud).forEach(c=>{const k=cloudCard(c);if(animate!==false)k.classList.add('cardIn');$('list').append(k)});
+      if(cloudRows.length>shownCloud){
+        const more=el('button','عرض المزيد من قاعدة البيانات ('+(cloudRows.length-shownCloud)+' فاضل)');
+        more.type='button';more.className='moreBtn';
+        more.onclick=()=>{shownCloud+=20;render(false)};
+        $('list').append(more);
+      }
     }
   }
   if(!q){
