@@ -855,7 +855,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
 <button type="button" id="renum">🔢 ترقيم الكل من 1</button>
 </div>
 <div id="pushBox" hidden style="display:flex;gap:8px;margin:0 0 10px"><input id="ghTok" type="password" autocomplete="off" placeholder="كود جيت هوب — مرة واحدة بس" style="flex:1;padding:11px;border-radius:12px;border:2px solid #5b4a85;background:#1b1724;color:#efe9ff;font-family:inherit;font-size:14px"><button type="button" id="ghTokSave" style="width:auto;padding:11px 14px">حفظ</button></div>
-<input type="file" id="pushFile" accept=".html,text/html" hidden>
+<input type="file" id="pushFile" accept=".html,.js,.json,text/html,application/javascript,application/json" hidden>
 <div id="job" hidden><span id="jobText">تم 0 من 0</span><span class="jobBtns"><button type="button" id="jobPause">⏸ إيقاف مؤقت</button><button type="button" id="jobStop">✖ إيقاف</button></span></div>
 <input type="file" id="xlsxFile" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" multiple hidden>
 <div id="table" class="cards"></div>
@@ -1353,7 +1353,16 @@ async function readXlsxRows(file){
   const GH={owner:'fadynabil062',repo:'-WE',path:'index.html',branch:'main'};
   function ghTok(){try{return localStorage.getItem('ghtoken')||''}catch(e){return ''}}
   async function ghApi(url,opts){
-    const r=await fetch(url,opts);
+    const ac=(typeof AbortController!=='undefined')?new AbortController():null;
+    const t=ac?setTimeout(()=>{try{ac.abort()}catch(e){}},25000):null;
+    let r;
+    try{
+      r=await fetch(url,Object.assign({},opts,ac?{signal:ac.signal}:{}));
+    }catch(e){
+      if(t)clearTimeout(t);
+      throw new Error('timeout');
+    }
+    if(t)clearTimeout(t);
     let b=null;try{b=await r.json()}catch(e){}
     return {ok:r.ok,status:r.status,body:b};
   }
@@ -1362,6 +1371,14 @@ async function readXlsxRows(file){
     const bytes=new Uint8Array(buf);let s='',chunk=0x8000;
     for(let i=0;i<bytes.length;i+=chunk)s+=String.fromCharCode.apply(null,bytes.subarray(i,i+chunk));
     return btoa(s);
+  }
+  function ghPathFor(name){
+    const n=String(name||'').toLowerCase().replace(/\s+/g,'');
+    if(n==='sw.js')return 'sw.js';
+    if(n==='manifest.json')return 'manifest.json';
+    if(n==='icon-512.png')return 'icon-512.png';
+    if(n==='icon-maskable-512.png')return 'icon-maskable-512.png';
+    return GH.path;
   }
   $('pushApp').onclick=()=>{
     if(busy())return;
@@ -1383,7 +1400,8 @@ async function readXlsxRows(file){
     const hdr=ghHeaders(tok);
     toast('برفع الملف...');
     try{
-      const base='https://api.github.com/repos/'+GH.owner+'/'+encodeURIComponent(GH.repo)+'/contents/'+GH.path;
+      const path=ghPathFor(f.name);
+      const base='https://api.github.com/repos/'+GH.owner+'/'+encodeURIComponent(GH.repo)+'/contents/'+encodeURIComponent(path);
       const cur=await ghApi(base+'?ref='+GH.branch,{headers:hdr});
       if(cur.status===401||cur.status===403){toast('الكود مرفوض أو منتهي — امسحه وجرب كود جديد');return}
       let sha=null;if(cur.ok&&cur.body&&cur.body.sha)sha=cur.body.sha;
@@ -1392,7 +1410,7 @@ async function readXlsxRows(file){
       const put=await ghApi(base,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},hdr),body:JSON.stringify(body)});
       if(put.ok)toast('تم الرفع ✓ استنى دقيقة والموقع يتحدث لوحده');
       else toast('فشل الرفع: '+((put.body&&put.body.message)||('كود '+put.status)));
-    }catch(x){toast('تعذر الاتصال بجيت هوب')}
+    }catch(x){toast(x&&x.message==='timeout'?'الرفع خد وقت طويل — جرب تاني':'تعذر الاتصال بجيت هوب')}
   };
 
   // ===== الشريط الجانبي =====
