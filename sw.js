@@ -1,10 +1,9 @@
-const CACHE = 'agenda-cache-v2';
+const CACHE = 'agenda-cache-v3';
 const SHELL = ['./', './index.html', './manifest.json', './icon-512.png', './icon-maskable-512.png'];
 
 self.addEventListener('install', function (e) {
   self.skipWaiting();
   e.waitUntil(caches.open(CACHE).then(function (c) {
-    // كل ملف لوحده، ولو واحد فيهم مش موجود الباقي يتخزن عادي
     return Promise.all(SHELL.map(function (u) { return c.add(u).catch(function () {}); }));
   }));
 });
@@ -25,6 +24,21 @@ self.addEventListener('fetch', function (e) {
 
   // أي طلب بره الموقع (زي جوجل شيتس) يعدي عادي
   if (url.origin !== self.location.origin && !isFont) return;
+
+  // الصفحة نفسها: نجيبها من الشبكة دايمًا وبنكسر الكاش (cache: reload)
+  // عشان أي تحديث ترفعه يظهر على طول مش بعد ١٠ دقايق
+  if (req.mode === 'navigate') {
+    e.respondWith(
+      fetch(req, { cache: 'reload' }).then(function (res) {
+        const copy = res.clone();
+        caches.open(CACHE).then(function (c) { c.put('./index.html', copy).catch(function () {}); }).catch(function () {});
+        return res;
+      }).catch(function () {
+        return caches.match('./index.html').then(function (hit) { return hit || caches.match(req); });
+      })
+    );
+    return;
+  }
 
   if (isFont) {
     e.respondWith(
