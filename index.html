@@ -135,6 +135,7 @@ button.add{background:#1e7e3a;border-color:#1e7e3a;color:#fff}
 #drTitle{margin:8px 0 12px;text-align:center;font-size:19px}
 #drawer nav{flex:1}
 body.drawerOpen{position:fixed;left:0;right:0;width:100%;overflow:hidden}
+#table .moreBtn{width:100%;margin:10px 0;padding:13px;border-radius:14px;font-family:inherit;font-size:15px;background:linear-gradient(135deg,#4a3a7a,#2a2040);border:2px solid #8b6cc4;color:#fff}
 .fadeOut{opacity:0!important;transform:translateY(6px);transition:opacity .2s ease,transform .2s ease}
 @keyframes fadeIn{from{opacity:.6;transform:translateY(10px)}to{opacity:1;transform:none}}
 .fadeIn{animation:fadeIn .3s cubic-bezier(.22,.61,.36,1)}
@@ -426,10 +427,13 @@ async function copyText(text,msg){
     const ok=document.execCommand('copy');t.remove();toast(ok?msg:'النسخ فشل');
   }
 }
+let shownMain=30,lastMainQ=null;
 function render(animate){
   $('count').textContent=data.length;
   const q=$('q').value.trim().toLowerCase();
-  const rows=q?data.filter(c=>['name','land','address','mobile'].some(k=>String(c[k]||'').toLowerCase().includes(q))):[];
+  if(animate!==false||q!==lastMainQ){lastMainQ=q;shownMain=30}
+  const matches=q?data.filter(c=>['name','land','address','mobile'].some(k=>String(c[k]||'').toLowerCase().includes(q))):[];
+  const rows=matches.slice(0,shownMain);
   $('list').replaceChildren(...rows.map(c=>{
     const a=el('article');
     if(animate!==false)a.classList.add('cardIn');
@@ -489,6 +493,12 @@ function render(animate){
   if(!q){
     $('list').append(el('p','اكتب اسم العميل أو رقمه في البحث فوق عشان تلاقيه.'));
     return;
+  }
+  if(matches.length>shownMain){
+    const more=el('button','عرض المزيد ('+(matches.length-shownMain)+' فاضل)');
+    more.type='button';more.className='moreBtn';
+    more.onclick=()=>{shownMain+=60;render(false)};
+    $('list').append(more);
   }
   if(!rows.length&&!cloudRows.length){
     $('list').append(el('p',sheetLoading?'بيدور كمان في قاعدة البيانات...':'مفيش نتايج.'));
@@ -953,12 +963,22 @@ async function readXlsxRows(file){
     data.forEach(c=>map.set(c.id,c));
     return Array.from(map.values());
   };
-  function draw(){
+  let shown=30,lastAdminQ=null;
+  function draw(reset){
     const q=english($('adminQ').value.trim().toLowerCase());
-    $('adminCount').textContent=all().length;
-    const rows=all().filter(c=>!q||COLS.some(([k])=>String(c[k]||'').toLowerCase().includes(q)));
-    $('table').replaceChildren(...rows.map(c=>cardFor(c)));
-    if(!rows.length)$('table').append(el('p',all().length?'مفيش نتايج.':'لسه مفيش سجلات.'));
+    if(reset!==false||q!==lastAdminQ){lastAdminQ=q;shown=30}
+    const allRows=all();
+    $('adminCount').textContent=allRows.length;
+    const rows=q?allRows.filter(c=>COLS.some(([k])=>String(c[k]||'').toLowerCase().includes(q))):allRows;
+    const view=rows.slice(0,shown);
+    $('table').replaceChildren(...view.map(c=>cardFor(c)));
+    if(rows.length>shown){
+      const more=el('button','عرض المزيد ('+(rows.length-shown)+' فاضل)');
+      more.type='button';more.className='moreBtn';
+      more.onclick=()=>{shown+=60;draw(false)};
+      $('table').append(more);
+    }
+    if(!rows.length)$('table').append(el('p',allRows.length?'مفيش نتايج.':'لسه مفيش سجلات.'));
   }
   let switching=false;
   const show=admin=>{
@@ -974,7 +994,7 @@ async function readXlsxRows(file){
       shown.forEach(el=>{if(!el)return;el.classList.remove('fadeIn');void el.offsetWidth;el.classList.add('fadeIn')});
       scrollTo(0,0);
       switching=false;
-    },200);
+    },120);
   };
   const loginDlg=$('login');
   loginDlg.addEventListener('click',e=>{
@@ -982,7 +1002,7 @@ async function readXlsxRows(file){
     if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)loginDlg.close();
   });
   $('logo').onclick=()=>{
-    if(ROLE==='admin'){$('adminQ').value='';draw();show(true);ensureCloud(true);return}
+    if(ROLE==='admin'){$('adminQ').value='';show(true);draw();ensureCloud(false);return}
     $('loginForm').reset();$('loginError').textContent='';showDlg(loginDlg);
   };
   $('loginCancel').onclick=()=>$('login').close();
@@ -998,9 +1018,8 @@ async function readXlsxRows(file){
       TOKEN=j.token;ROLE=j.role;TUSER=j.user;AUTH_EXP=j.exp;
       saveAuth();
       loginDlg.close();
-      flush();
-      if(ROLE==='admin'){$('adminQ').value='';draw();show(true);ensureCloud(true)}
-      else toast('تم الدخول: '+TUSER);
+      if(ROLE==='admin'){$('adminQ').value='';show(true);draw();ensureCloud(true);flush()}
+      else {toast('تم الدخول: '+TUSER);flush()}
     }catch(err){$('loginError').textContent='تعذر الاتصال بجوجل'}
     finally{if(btn){btn.disabled=false;btn.textContent=btn.dataset.t||'دخول'}}
   };
