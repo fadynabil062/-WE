@@ -135,6 +135,14 @@ button.add{background:#1e7e3a;border-color:#1e7e3a;color:#fff}
 #drTitle{margin:8px 0 12px;text-align:center;font-size:19px}
 #drawer nav{flex:1}
 body.drawerOpen{position:fixed;left:0;right:0;width:100%;overflow:hidden}
+#admin.delMode > *:not(#delReq){display:none!important}
+#delReq h2{text-align:center;margin:6px 0 12px;font-size:19px}
+#delReqQ{width:100%;padding:12px;border-radius:12px;border:2px solid #5b4a85;background:#1b1724;color:#efe9ff;font-family:inherit;font-size:15px;margin:0 0 12px}
+.day #delReqQ{background:#fffdf7;border-color:#c9a27c;color:#3a2f14}
+#delReq .delBtn{width:100%;margin-top:10px;padding:12px;border-radius:12px;font-family:inherit;font-size:15px;font-weight:700;color:#fff;background:linear-gradient(135deg,#8a1c1c,#3a0f0f);border:2px solid #c00}
+#delReq .backBtn{width:100%;margin:0 0 12px;padding:11px;border-radius:12px;font-family:inherit;font-size:14px;background:#2c2539;border:2px solid #6c4fa8;color:#cfc4f0}
+.selList .cabHead{grid-column:1/-1;position:sticky;top:0;padding:7px 10px;font-size:13px;font-weight:700;color:#cfc4f0;background:#241f2e;border-bottom:1px solid #5b4a85;z-index:1}
+.day .selList .cabHead{background:#fffdf7;color:#7a6520;border-bottom-color:#e0cf9a}
 #list .monthHead{margin:14px 0 8px;padding:8px 12px;border-radius:12px;background:linear-gradient(135deg,#4a3a7a,#2a2040);border:2px solid #8b6cc4;color:#fff;font-size:15px;text-align:center}
 .day #list .monthHead{background:#fffdf7;border-color:#c9a227;color:#5a4a1a}
 #table .moreBtn{width:100%;margin:10px 0;padding:13px;border-radius:14px;font-family:inherit;font-size:15px;background:linear-gradient(135deg,#4a3a7a,#2a2040);border:2px solid #8b6cc4;color:#fff}
@@ -198,8 +206,8 @@ body.drawerOpen{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 <form id="form" autocomplete="off">
 <div class="f"><label for="name">الاسم</label><input id="name" placeholder="الاسم" required></div>
 <div class="f"><label for="address">العنوان</label><input id="address" placeholder="العنوان"></div>
-<div class="f"><label for="land">الرقم الأرضي</label><input id="land" placeholder="الرقم الأرضي" class="num" inputmode="numeric"></div>
 <div class="f"><label for="mobile">موبايل</label><input id="mobile" placeholder="موبايل" class="num" inputmode="numeric"></div>
+<div class="f"><label for="land">الرقم الأرضي</label><input id="land" placeholder="الرقم الأرضي" class="num" inputmode="numeric"></div>
 <div class="f"><label for="cab">كابينة</label>
 <div class="sel" id="cabSel">
 <select id="cab"><option value="">اختار الكابينة</option></select>
@@ -242,17 +250,28 @@ function toast(msg){
   clearTimeout(timer);timer=setTimeout(()=>t.classList.remove('show'),2000);
 }
 const FIELDS=['name','address','land','mobile','cab','box','term','inn','port','notes'];
-const CABS=('1-1 1-2 1-3 1-4 1-5 1-6 2-2 2-3 2-4 3-1 3-2 3-3 3-4 3-5 4-1-1 4-1-2 4-1-3 4-1-4 4-3-1 4-3-2 4-5-1 4-5-2 4-5-3 4-6-1 4-6-2 4-6-3 4-6-4 4-7-1 4-7-2 5-1 5-2 5-3 5-4 5-5 5-6 5-7 5-8 5-9 5-10 5-11 7-1 7-2 7-3 7-4 12-1 12-2 12-3 12-4 12-5 12-6 12-7 12-8 7-8 7-9').split(' ');
-CABS.forEach(c=>$('cab').add(new Option(c,c)));
+const CABS=('1-1 1-2 1-3 1-4 1-5 1-6 2-2 2-3 2-4 3-1 3-2 3-3 3-4 3-5 4-1-1 4-1-2 4-1-3 4-1-4 4-3-1 4-3-2 4-5-1 4-5-2 4-5-3 4-6-1 4-6-2 4-6-3 4-6-4 4-7-1 4-7-2 5-1 5-2 5-3 5-4 5-5 5-6 5-7 5-8 5-9 5-10 5-11 7-1 7-2 7-3 7-4 12-1 12-2 12-3 12-4 12-5 12-6 12-7 12-8 7-8 7-9 9-9').split(' ');
+CABS.sort((a,b)=>{const A=a.split('-').map(Number),B=b.split('-').map(Number);const n=Math.max(A.length,B.length);for(let i=0;i<n;i++){const x=A[i]||0,y=B[i]||0;if(x!==y)return x-y}return 0});
+const _cg={};
+CABS.forEach(c=>{const g=c.split('-')[0];if(!_cg[g]){_cg[g]=document.createElement('optgroup');_cg[g].label='كابينة '+g;$('cab').add(_cg[g])}_cg[g].appendChild(new Option(c,c))});
 // قائمة الكابينة بشكل مخصص
 const cabSel=$('cabSel'), cabBtn=$('cabBtn'), cabList=$('cabList'), cabText=$('cabText');
 function buildCabList(){
-  const items=Array.from($('cab').options).filter(o=>o.value!=='').map(o=>{
+  const items=[];
+  let lastG=null;
+  Array.from($('cab').options).filter(o=>o.value!=='').forEach(o=>{
+    const g=String(o.value).split('-')[0];
+    if(g!==lastG){
+      lastG=g;
+      const h=el('div','كابينة '+g);
+      h.className='cabHead';
+      items.push(h);
+    }
     const b=el('button',o.textContent);
     b.type='button';b.className='selOpt'+(o.value===$('cab').value?' on':'');
     b.dataset.v=o.value;
     b.onclick=()=>{$('cab').value=o.value;syncCab();closeCab()};
-    return b;
+    items.push(b);
   });
   if($('cab').value){
     const c=el('button','✕ بدون كابينة');
@@ -460,7 +479,7 @@ let shownMain=30,lastMainQ=null;
 function render(animate){
   $('count').textContent=data.length;
   const q=normNum($('q').value.trim()).toLowerCase();
-  if(animate!==false||q!==lastMainQ){lastMainQ=q;shownMain=30}
+  if(animate!==false||q!==lastMainQ){lastMainQ=q;shownMain=q?30:10}
   const matches=q?data.filter(c=>['name','land','address','mobile'].some(k=>normNum(c[k]).toLowerCase().includes(q))):[];
   const rows=matches.slice(0,shownMain);
   const buildCard=c=>{
@@ -500,6 +519,7 @@ function render(animate){
       d.onclose=()=>{
         if(d.returnValue==='yes'&&store(data.filter(x=>x!==c))){
           if(editing===c)form.reset();
+          hideId(c.id);
           render();toast('اتحذف من الليستة');
         }
       };
@@ -510,25 +530,30 @@ function render(animate){
   };
   $('list').replaceChildren();
   if(!q){
-    const sorted=data.slice().sort((a,b)=>{
+    const mine=data.filter(c=>c.own);
+    $('count').textContent=mine.length;
+    const idx=new Map(mine.map((c,i)=>[c.id,i]));
+    const sorted=mine.slice().sort((a,b)=>{
       const da=recDate(a),db=recDate(b);
       const ta=da?da.getTime():0,tb=db?db.getTime():0;
       if(tb!==ta)return tb-ta;
-      return (Number(b.id)||0)-(Number(a.id)||0);
+      return (idx.get(b.id)||0)-(idx.get(a.id)||0);
     });
+    const counts={};
+    sorted.forEach(c=>{const k=monthKey(c);counts[k]=(counts[k]||0)+1});
     let lastKey=null;
     sorted.slice(0,shownMain).forEach(c=>{
       const k=monthKey(c);
-      if(k!==lastKey){lastKey=k;const h=el('h3',monthLabel(k));h.className='monthHead';$('list').append(h)}
+      if(k!==lastKey){lastKey=k;const h=el('h3',monthLabel(k)+' ('+counts[k]+')');h.className='monthHead';$('list').append(h)}
       $('list').append(buildCard(c));
     });
     if(sorted.length>shownMain){
       const more=el('button','عرض المزيد ('+(sorted.length-shownMain)+' فاضل)');
       more.type='button';more.className='moreBtn';
-      more.onclick=()=>{shownMain+=60;render(false)};
+      more.onclick=()=>{shownMain+=20;render(false)};
       $('list').append(more);
     }
-    if(!sorted.length)$('list').append(el('p','لسه مفيش عملاء. أول عميل تحفظه هيظهر هنا.'));
+    if(!sorted.length)$('list').append(el('p','لسه مفيش عملاء. أول عميل يتحفظ هيظهر هنا.'));
     return;
   }
   $('list').replaceChildren(...rows.map(buildCard));
@@ -636,6 +661,7 @@ form.onsubmit=e=>{
   FIELDS.forEach(k=>c[k]=english($(k).value.trim()));
   c.date=editing?editing.date:new Date().toLocaleDateString('en-GB');
   c.mark=editing?editing.mark:false;
+  c.own=editing?(editing.own||0):1;
   const next=editing?data.map(x=>x===editing?c:x):[...data,c];
   const msg=editing?'تم حفظ التعديل':'تم حفظ العميل';
   if(store(next)){clearDraft();form.reset();render();toast(msg);chime()}
@@ -805,7 +831,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
 </form></dialog>
 <h1>قاعدة بيانات الأدمن (<span id="adminCount">0</span>)</h1>
 <input id="adminQ" type="search" placeholder="بحث في كل البيانات">
-<div class="row"><button type="button" id="cloud">تحميل بيانات الفريق من جوجل</button></div>
+<div class="row"><button type="button" id="cloud">تحميل بيانات الفريق من جوجل</button><button type="button" id="delReqOpen">🗑 طلب حذف (0)</button></div>
 <div class="tools">
 <button type="button" id="impXlsx">📥 إضافة نسخ إكسل</button>
 <button type="button" id="delAll">🗑 حذف الكل من قاعدة البيانات</button>
@@ -819,6 +845,11 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
 <div id="job" hidden><span id="jobText">تم 0 من 0</span><span class="jobBtns"><button type="button" id="jobPause">⏸ إيقاف مؤقت</button><button type="button" id="jobStop">✖ إيقاف</button></span></div>
 <input type="file" id="xlsxFile" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" multiple hidden>
 <div id="table" class="cards"></div>
+<div id="delReq" hidden>
+<h2>طلب حذف من قاعدة البيانات</h2>
+<input id="delReqQ" type="search" placeholder="ابحث بالاسم أو الرقم أو العنوان">
+<div id="delReqList" class="cards"></div>
+</div>
 </section>
 <script>
 // ===== قراءة ملفات Excel (xlsx) من غير أي مكتبات خارجية =====
@@ -1371,6 +1402,63 @@ async function readXlsxRows(file){
   overlay.onclick=closeDrawer;
   $('adminTheme').onclick=()=>window.toggleTheme();
   if(window.applyTheme)window.applyTheme(document.documentElement.classList.contains('day'));
+
+  // ===== صفحة طلب حذف من قاعدة البيانات =====
+  let hiddenIds=[];
+  try{hiddenIds=JSON.parse(localStorage.getItem('hiddenIds')||'[]');if(!Array.isArray(hiddenIds))hiddenIds=[]}catch(e){hiddenIds=[]}
+  function saveHidden(){try{localStorage.setItem('hiddenIds',JSON.stringify(hiddenIds))}catch(e){}updateDelReqCount()}
+  function hideId(id){id=String(id);if(hiddenIds.indexOf(id)<0){hiddenIds.push(id);saveHidden()}}
+  function unhideId(id){id=String(id);hiddenIds=hiddenIds.filter(x=>String(x)!==id);saveHidden()}
+  function updateDelReqCount(){
+    const b=$('delReqOpen');
+    if(b)b.textContent='🗑 طلب حذف ('+hiddenIds.length+')';
+  }
+  function findRec(id){
+    const f=list=>(list||[]).find(c=>String(c.id)===String(id));
+    return f(data)||f(cloud)||f(sheetCache)||{id:String(id),name:'(مش موجود في النسخة المحفوظة)',address:'',land:'',mobile:''};
+  }
+  function delReqDraw(){
+    const rows=hiddenIds.map(findRec);
+    $('delReqList').replaceChildren();
+    if(!rows.length){$('delReqList').append(el('p','مفيش طلبات حذف.'));return}
+    rows.forEach(c=>{
+      const a=el('article');
+      const cell=(label,value,cls)=>{const d=el('div');d.className='cell '+(cls||'');d.append(el('b',label+': '),el('bdi',value||''));return d};
+      a.append(cell('الاسم',c.name,'wide'),cell('العنوان',c.address,'wide'),cell('الرقم الأرضي',c.land),cell('موبايل',c.mobile));
+      const b=el('button','🗑 تأكيد الحذف من قاعدة البيانات');
+      b.type='button';b.className='delBtn wide';
+      b.onclick=()=>{
+        const dlg=$('ask');dlg.returnValue='';
+        $('askText').textContent='حذف '+c.name+' من قاعدة البيانات نهائيًا؟ لو دوست «إلغاء» هيفضل في قاعدة البيانات.';
+        dlg.onclose=()=>{
+          if(dlg.returnValue==='yes'){
+            queue('delete',{id:c.id});
+            if(cloud)cloud=cloud.filter(x=>String(x.id)!==String(c.id));
+            if(sheetCache)sheetCache=sheetCache.filter(x=>String(x.id)!==String(c.id));
+            unhideId(c.id);
+            flush();delReqDraw();toast('اتحذف من قاعدة البيانات');
+          }
+        };
+        showDlg(dlg);
+      };
+      a.append(b);
+      $('delReqList').append(a);
+    });
+  }
+  $('delReqOpen').onclick=()=>{
+    $('admin').classList.add('delMode');
+    $('delReq').hidden=false;
+    delReqDraw();
+  };
+  function closeDelReq(){
+    $('admin').classList.remove('delMode');
+    $('delReq').hidden=true;
+  }
+  const _back=el('button','↩ رجوع');
+  _back.type='button';_back.className='backBtn';
+  _back.onclick=()=>{closeDelReq();draw()};
+  $('delReq').prepend(_back);
+  updateDelReqCount();
 
   $('drHome').onclick=()=>{
     try{localStorage.setItem('inAdmin','0')}catch(e){}
