@@ -2,12 +2,12 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<!--APPVER:2026-12-31 12:00--><!--BUILD:113-->
+<!--APPVER:2026-12-31 12:00--><!--BUILD:114-->
 <script>
 window.onerror=function(m,src,l,c){try{if(typeof toast==='function')toast('خطأ: '+(m||''))}catch(e){}return false};
 window.addEventListener('unhandledrejection',function(ev){try{if(typeof toast==='function')toast('خطأ: '+((ev.reason&&ev.reason.message)||''))}catch(e){}});
 window.__MY='2026-12-31 12:00';
-window.__BUILD=113;window.__VER='1.0.0';
+window.__BUILD=116;window.__VER=String(window.__BUILD).split('').join('.');
 (function(){
   // النسخة المدمجة القديمة (53) بتعتبر أي نسخة «pending» بايزة وترجّع الأصلية.
   // بننضّف العلامتين دول بعد ما الصفحة تشتغل، عشان مايحصلش رجوع لوحده.
@@ -165,8 +165,8 @@ html.day{background:linear-gradient(#fff,#fbf3dc) fixed}
 .portrow #port{min-width:0!important;padding:7px 6px;font-size:15px}
 .portrow #result{flex:none;width:80px;min-width:0;padding:4px 2px;font-size:13px}
 textarea{width:100%;font:inherit;color:#fff;background:#141117;border:2px solid #8b6cc4;border-radius:14px;padding:9px 12px;resize:none}
-#notes{height:54px;min-height:54px;max-height:54px;resize:none;overflow:auto}
-#pasteTxt{height:56px;min-height:56px;max-height:56px;resize:none;overflow:auto}
+#notes{height:36px;min-height:36px;max-height:36px;padding:5px 10px;font-size:14px;line-height:1.3;resize:none;overflow:auto}
+#pasteTxt{height:42px;min-height:42px;max-height:42px;resize:none;overflow:auto}
 article{display:grid;grid-template-columns:1fr 1fr;gap:6px;border:1px solid #999;padding:8px}
 .wide{grid-column:1/-1}
 .cell{min-width:0;background:#141117;border:2px solid #8b6cc4;border-radius:12px;padding:7px 9px;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -359,7 +359,7 @@ html.day .credit .crL,html.day .credit .crN,html.day .credit .crV{color:#8a6d1d}
 
 .pasteBar{display:block;margin-top:12px}
 .pasteBar label{display:block;font-size:14px;font-weight:700;margin:0 0 6px;color:#cbb9ff}
-#pasteTxt.pasteBar textarea,.pasteBar textarea{width:100%;min-height:52px;font-family:inherit;font-size:15px;line-height:1.6;border-radius:14px;padding:9px 12px;background:#141117;color:#fff;border:2px dashed #8b6cc4;box-sizing:border-box;resize:none}
+#pasteTxt.pasteBar textarea,.pasteBar textarea{width:100%;min-height:42px;max-height:42px;height:42px;font-family:inherit;font-size:14px;line-height:1.35;border-radius:12px;padding:6px 10px;background:#141117;color:#fff;border:2px dashed #8b6cc4;box-sizing:border-box;resize:none}
 .pasteBar button{flex:none;padding:9px 14px;font-size:15px;border-radius:14px}
 .day .pasteBar textarea{background:#fff;color:#3b2f0b;border-color:#c9a227}
 .day .pasteBar label{color:#8a6d1d}
@@ -411,7 +411,7 @@ html.day .credit .crL,html.day .credit .crN,html.day .credit .crV{color:#8a6d1d}
 <div class="row"><button id="submit">حفظ</button><button type="reset">مسح الخانات</button></div>
 <div class="pasteBar">
 <label for="pasteTxt">الصق هنا</label>
-<textarea id="pasteTxt" rows="2" inputmode="none" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="دوس مطول جوه المربع ده واختار «لصق» — والخانات تتملا لوحدها"></textarea>
+<textarea id="pasteTxt" rows="2" inputmode="none" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="اختار «لصق» — والخانات تتملا لوحدها"></textarea>
 </div>
 </form>
 
