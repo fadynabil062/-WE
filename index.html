@@ -2,9 +2,9 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<!--APPVER:2026-12-31 12:00--><!--BUILD:126-->
+<!--APPVER:2026-12-31 12:00--><!--BUILD:127-->
 <script>
-try{for(var __k=1;__k<900;__k++){try{clearInterval(__k)}catch(e){}try{clearTimeout(__k)}catch(e){}}}catch(e){}
+try{var __p=setInterval(function(){},999);clearInterval(__p);window.__tmBase=__p;for(var __k=1;__k<__p;__k++){try{clearInterval(__k)}catch(e){}try{clearTimeout(__k)}catch(e){}}}catch(e){}
 window.onerror=function(m,src,l,c){try{window.__showErr&&window.__showErr((m||'')+' @ '+l+':'+c)}catch(e){}return false};
 window.addEventListener('error',function(ev){try{window.__showErr&&window.__showErr((ev.message||'')+' @ '+(ev.filename||'?')+':'+(ev.lineno||'?')+':'+(ev.colno||'?')+((ev.error&&ev.error.stack)?(' | '+String(ev.error.stack).split('\n').slice(1,3).join(' | ')):''))}catch(e){}},true);
 window.addEventListener('unhandledrejection',function(ev){try{window.__showErr&&window.__showErr('promise: '+((ev.reason&&(ev.reason.message||ev.reason))||'?'))}catch(e){}});
@@ -18,7 +18,7 @@ window.__showErr=function(t){try{
 }catch(e){}};
 window.addEventListener('unhandledrejection',function(ev){try{if(typeof toast==='function')toast('خطأ: '+((ev.reason&&ev.reason.message)||''))}catch(e){}});
 window.__MY='2026-12-31 12:00';
-window.__BUILD=126;window.__VER=String(window.__BUILD).split('').join('.');
+window.__BUILD=127;window.__VER=String(window.__BUILD).split('').join('.');
 (function(){
   // النسخة المدمجة القديمة (53) بتعتبر أي نسخة «pending» بايزة وترجّع الأصلية.
   // بننضّف العلامتين دول بعد ما الصفحة تشتغل، عشان مايحصلش رجوع لوحده.
@@ -912,6 +912,7 @@ function sel2Sync(){
   if(n>0&&!selBarOpen)sel2Show(true);
 }
 function sel2Clear(){
+  try{SEL.ids=new Set()}catch(e){}
   sel2Cards().forEach(a=>{const m=a.querySelector('.mark');if(m)m.checked=false});
   if(Array.isArray(data))data.forEach(c=>{c.mark=false});
   const all=$('selAllBox');if(all){all.checked=false;all.indeterminate=false}
@@ -1851,7 +1852,7 @@ async function readXlsxRows(file){
     const a=el('article');
     a.dataset.id=String(c.id);
     const mk=el('input');mk.type='checkbox';mk.className='mark cardMark';mk.setAttribute('aria-label','تحديد السجل');
-    mk.checked=SEL.mode?SEL.ids.has(String(c.id)):false;
+    mk.checked=SEL.ids.has(String(c.id));
     mk.onchange=()=>{sel2Sync()};
     a.append(cellOf('الاسم',c.name,'wide'),cellOf('العنوان',c.address,'wide'));
     const mkLab=document.createElement('label');
@@ -2076,8 +2077,7 @@ async function readXlsxRows(file){
   naLoad();naStart();
   document.addEventListener('visibilitychange',function(ev){
     try{ev.stopImmediatePropagation()}catch(e){}
-    try{for(var i=1;i<900;i++){try{clearInterval(i)}catch(e){}}}catch(e){}
-    try{if(typeof __outboxTick==='function')setInterval(__outboxTick,20000)}catch(e){}
+    try{var __b=window.__tmBase||0;for(var i=1;i<__b;i++){try{clearInterval(i)}catch(e){}}}catch(e){}
     try{naStart()}catch(e){}
     try{if(document.visibilityState==='visible')naPoll()}catch(e){}
   },true);
