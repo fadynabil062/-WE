@@ -2,12 +2,12 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<!--APPVER:2026-12-31 12:00--><!--BUILD:100-->
+<!--APPVER:2026-12-31 12:00--><!--BUILD:113-->
 <script>
 window.onerror=function(m,src,l,c){try{if(typeof toast==='function')toast('خطأ: '+(m||''))}catch(e){}return false};
 window.addEventListener('unhandledrejection',function(ev){try{if(typeof toast==='function')toast('خطأ: '+((ev.reason&&ev.reason.message)||''))}catch(e){}});
 window.__MY='2026-12-31 12:00';
-window.__BUILD=100;window.__VER='1.0.0';
+window.__BUILD=113;window.__VER='1.0.0';
 (function(){
   // النسخة المدمجة القديمة (53) بتعتبر أي نسخة «pending» بايزة وترجّع الأصلية.
   // بننضّف العلامتين دول بعد ما الصفحة تشتغل، عشان مايحصلش رجوع لوحده.
@@ -128,6 +128,10 @@ input[type=radio]{width:20px;height:20px;vertical-align:middle;accent-color:#9cc
 .three input{width:100%;flex:none}
 .row{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin:7px 0}
 #submit{flex:1;font-size:19px}
+#combBox{display:flex;align-items:center;gap:6px;flex:1;min-width:0}
+#combBox input{width:0;flex:1;min-width:56px;padding:10px 8px;text-align:center;font-size:15px}
+#combSep{font-size:14px;opacity:.85;white-space:nowrap}
+form .row button{flex:1;min-height:46px;font-size:17px;line-height:1.1;display:flex;align-items:center;justify-content:center;border-radius:16px;background:linear-gradient(135deg,#2c2338,#141117);border:2px solid #8b6cc4;color:#fff;box-shadow:0 4px 14px #8b6cc440}
 #result{white-space:pre-line;text-align:center;min-width:76px;padding:5px 8px;background:#36323b;border:2px solid #8b6cc4;border-radius:12px}
 article{background:#242028;border:2px solid #8b6cc4;border-radius:14px;padding:9px 12px;margin-bottom:7px;overflow-wrap:anywhere}
 article a{color:#fff}
@@ -160,7 +164,9 @@ html.day{background:linear-gradient(#fff,#fbf3dc) fixed}
 .portrow input[type=radio]{width:16px;height:16px;margin:0 0 0 2px}
 .portrow #port{min-width:0!important;padding:7px 6px;font-size:15px}
 .portrow #result{flex:none;width:80px;min-width:0;padding:4px 2px;font-size:13px}
-textarea{width:100%;font:inherit;color:#fff;background:#141117;border:2px solid #8b6cc4;border-radius:14px;padding:9px 12px}
+textarea{width:100%;font:inherit;color:#fff;background:#141117;border:2px solid #8b6cc4;border-radius:14px;padding:9px 12px;resize:none}
+#notes{height:54px;min-height:54px;max-height:54px;resize:none;overflow:auto}
+#pasteTxt{height:56px;min-height:56px;max-height:56px;resize:none;overflow:auto}
 article{display:grid;grid-template-columns:1fr 1fr;gap:6px;border:1px solid #999;padding:8px}
 .wide{grid-column:1/-1}
 .cell{min-width:0;background:#141117;border:2px solid #8b6cc4;border-radius:12px;padding:7px 9px;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -353,10 +359,15 @@ html.day .credit .crL,html.day .credit .crN,html.day .credit .crV{color:#8a6d1d}
 
 .pasteBar{display:block;margin-top:12px}
 .pasteBar label{display:block;font-size:14px;font-weight:700;margin:0 0 6px;color:#cbb9ff}
-.pasteBar textarea{width:100%;min-height:52px;font-family:inherit;font-size:15px;line-height:1.6;border-radius:14px;padding:9px 12px;background:#141117;color:#fff;border:2px dashed #8b6cc4;box-sizing:border-box;resize:vertical}
+#pasteTxt.pasteBar textarea,.pasteBar textarea{width:100%;min-height:52px;font-family:inherit;font-size:15px;line-height:1.6;border-radius:14px;padding:9px 12px;background:#141117;color:#fff;border:2px dashed #8b6cc4;box-sizing:border-box;resize:none}
 .pasteBar button{flex:none;padding:9px 14px;font-size:15px;border-radius:14px}
 .day .pasteBar textarea{background:#fff;color:#3b2f0b;border-color:#c9a227}
 .day .pasteBar label{color:#8a6d1d}
+#portWrap{display:flex;align-items:flex-end;gap:6px;margin:7px 0}
+#portWrap .three{flex:1;min-width:0;margin:0}
+.brandCol{display:flex;flex-direction:column;gap:6px;font-size:13px;white-space:nowrap;padding-bottom:4px}
+.brandCol label{display:flex;align-items:center;gap:4px}
+#combHint{font-size:12px;opacity:.6;margin:-2px 0 7px;text-align:center;font-weight:400}
 </style>
 
 </head>
@@ -384,12 +395,18 @@ html.day .credit .crL,html.day .credit .crN,html.day .credit .crV{color:#8a6d1d}
 <div class="f"><label for="term">ترمينال</label><input id="term" placeholder="ترمينال" class="num" inputmode="numeric"></div>
 <div class="f"><label for="inn">دخل</label><input id="inn" placeholder="دخل" class="num" inputmode="numeric"></div>
 </div>
-<div class="row portrow"><b>بورت</b>
+<div id="portWrap">
+<div class="three" id="portRow">
+<div class="f"><label for="port">بورت</label><input id="port" class="num" inputmode="numeric" placeholder="بورت" aria-label="رقم البورت"></div>
+<div class="f"><label for="combM">مشط</label><input id="combM" class="num" inputmode="numeric" placeholder="مشط" aria-label="مشط"></div>
+<div class="f"><label for="combOn">على</label><input id="combOn" class="num" inputmode="numeric" placeholder="على" aria-label="على"></div>
+</div>
+<div class="brandCol">
 <label><input type="radio" name="brand" value="هواوي" checked> هواوي</label>
 <label><input type="radio" name="brand" value="ZTE"> ZTE</label>
-<input id="port" class="num" inputmode="numeric" placeholder="بورت" aria-label="رقم البورت" style="flex:1;width:0;min-width:70px">
-<div id="result">مشط
-على</div></div>
+</div>
+</div>
+<div id="combHint">اكتب المشط وعلي كام وهقولك رقم البورت</div>
 <textarea id="notes" rows="2" placeholder="اكتب ملاحظاتك هنا" aria-label="ملاحظات"></textarea>
 <div class="row"><button id="submit">حفظ</button><button type="reset">مسح الخانات</button></div>
 <div class="pasteBar">
@@ -523,8 +540,39 @@ function comb(port,brand){
   return 'مشط '+m+' على '+on;
 }
 const brand=()=>document.querySelector('[name=brand]:checked').value;
-function calc(){$('result').textContent=(comb($('port').value,brand())||'مشط على').replace(' على','\nعلى')}
-form.addEventListener('change',e=>{if(e.target.name==='brand')calc()});
+let __combLock=false;
+function calc(){
+  if(__combLock)return;
+  const M=$('combM'),N=$('combOn');
+  if(!M||!N)return;
+  const p=$('port').value.trim();
+  __combLock=true;
+  if(!p){M.value='';N.value='';__combLock=false;return}
+  const t=comb(p,brand());
+  const m=t.match(/مشط (\d+) على (\d+)/);
+  if(m){M.value=m[1];N.value=m[2]}else{M.value='';N.value=''}
+  __combLock=false;
+}
+function portFromComb(){
+  if(__combLock)return;
+  const M=$('combM'),N=$('combOn');
+  if(!M||!N)return;
+  const mv=M.value.trim(),nv=N.value.trim();
+  if(!mv||!nv)return;
+  const m=parseInt(mv,10),on=parseInt(nv,10);
+  if(isNaN(m)||isNaN(on)||m<1||on<0)return;
+  const n=(m-1)*16+on+1-(brand()==='ZTE'?1:0);
+  if(n<1||n>16000)return;
+  __combLock=true;
+  $('port').value=String(n);
+  __combLock=false;
+}
+form.addEventListener('change',e=>{if(e.target.name==='brand'){calc();portFromComb()}});
+form.addEventListener('input',e=>{
+  const id=e.target&&e.target.id;
+  if(id==='port')calc();
+  else if(id==='combM'||id==='combOn')portFromComb();
+});
 
 let data=[], editing=null, broken=false;
 try{
@@ -1370,7 +1418,7 @@ form.onsubmit=e=>{
     clearDraft();form.reset();render();chime();
   }
 };
-form.onreset=()=>{editing=null;$('result').textContent='مشط\nعلى';$('submit').textContent='حفظ';clearDraft()};
+form.onreset=()=>{editing=null;const M=$('combM'),N=$('combOn');if(M)M.value='';if(N)N.value='';$('submit').textContent='حفظ';clearDraft()};
 // كل مرة يفتح البرنامج يبدأ من الأول: فورم فاضي ومفيش كتابة قديمة
 clearDraft();form.reset();
 window.addEventListener('DOMContentLoaded',function(){try{const lg=$('lgLogo'),lgo=$('logo');if(lg&&lgo&&!lg.src)lg.src=lgo.src}catch(e){}});
