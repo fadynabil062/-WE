@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<!--APPVER:2026-12-31 12:00--><!--BUILD:119-->
+<!--APPVER:2026-12-31 12:00--><!--BUILD:121-->
 <script>
 window.onerror=function(m,src,l,c){try{window.__showErr&&window.__showErr((m||'')+' @ '+l+':'+c)}catch(e){}return false};
 window.addEventListener('error',function(ev){try{window.__showErr&&window.__showErr((ev.message||'')+' @ '+(ev.filename||'?')+':'+(ev.lineno||'?')+':'+(ev.colno||'?')+((ev.error&&ev.error.stack)?(' | '+String(ev.error.stack).split('\n').slice(1,3).join(' | ')):''))}catch(e){}},true);
@@ -17,7 +17,7 @@ window.__showErr=function(t){try{
 }catch(e){}};
 window.addEventListener('unhandledrejection',function(ev){try{if(typeof toast==='function')toast('خطأ: '+((ev.reason&&ev.reason.message)||''))}catch(e){}});
 window.__MY='2026-12-31 12:00';
-window.__BUILD=119;window.__VER=String(window.__BUILD).split('').join('.');
+window.__BUILD=121;window.__VER=String(window.__BUILD).split('').join('.');
 (function(){
   // النسخة المدمجة القديمة (53) بتعتبر أي نسخة «pending» بايزة وترجّع الأصلية.
   // بننضّف العلامتين دول بعد ما الصفحة تشتغل، عشان مايحصلش رجوع لوحده.
@@ -80,7 +80,7 @@ window.__OTA=(function(){
         if(!(b>RUN)){if(__force)say('إنت على آخر نسخة ('+RUN+')');return}
         var s2=rd();
         if(s2.bad===b){if(__force)say('النسخة '+b+' فشلت قبل كده، ارفع رقم أعلى');return}
-        if(apply(h)){say('تم التحديث لنسخة '+b);try{var k='otaR'+b;if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,'1');setTimeout(function(){try{if(window.caches&&caches.keys){caches.keys().then(function(ks){return Promise.all(ks.map(function(x){return caches.delete(x)}))}).catch(function(){})}var u=location.href.split('#')[0].split('?')[0];if(location.protocol.indexOf('http')===0){u+='?v='+b+'&t='+Date.now()}location.replace(u)}catch(e){}},900)}}catch(e){}}else if(__force){say('مش قادر أطبّق التحديث')}
+        if(apply(h)){say('تم التحديث لنسخة '+b)}else if(__force){say('مش قادر أطبّق التحديث')}
       }).catch(function(){tryUrl(i+1)});
     }catch(e){tryUrl(i+1)}
   }
@@ -405,6 +405,7 @@ html.day .credit .crL,html.day .credit .crN,html.day .credit .crV{color:#8a6d1d}
 <div class="f"><label for="term">ترمينال</label><input id="term" placeholder="ترمينال" class="num" inputmode="numeric"></div>
 <div class="f"><label for="inn">دخل</label><input id="inn" placeholder="دخل" class="num" inputmode="numeric"></div>
 </div>
+<div id="combHint">اكتب المشط وعلي كام وهقولك رقم البورت</div>
 <div id="portWrap">
 <div class="three" id="portRow">
 <div class="f"><label for="port">بورت</label><input id="port" class="num" inputmode="numeric" placeholder="بورت" aria-label="رقم البورت"></div>
@@ -416,7 +417,7 @@ html.day .credit .crL,html.day .credit .crN,html.day .credit .crV{color:#8a6d1d}
 <label><input type="radio" name="brand" value="ZTE"> ZTE</label>
 </div>
 </div>
-<div id="combHint">اكتب المشط وعلي كام وهقولك رقم البورت</div>
+<span id="result" hidden></span>
 <textarea id="notes" rows="2" placeholder="اكتب ملاحظاتك هنا" aria-label="ملاحظات"></textarea>
 <div class="row"><button id="submit">حفظ</button><button type="reset">مسح الخانات</button></div>
 <div class="pasteBar">
