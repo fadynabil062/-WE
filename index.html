@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<!--APPVER:2026-12-31 12:00--><!--BUILD:127-->
+<!--APPVER:2026-12-31 12:00--><!--BUILD:128-->
 <script>
 try{var __p=setInterval(function(){},999);clearInterval(__p);window.__tmBase=__p;for(var __k=1;__k<__p;__k++){try{clearInterval(__k)}catch(e){}try{clearTimeout(__k)}catch(e){}}}catch(e){}
 window.onerror=function(m,src,l,c){try{window.__showErr&&window.__showErr((m||'')+' @ '+l+':'+c)}catch(e){}return false};
@@ -18,7 +18,7 @@ window.__showErr=function(t){try{
 }catch(e){}};
 window.addEventListener('unhandledrejection',function(ev){try{if(typeof toast==='function')toast('خطأ: '+((ev.reason&&ev.reason.message)||''))}catch(e){}});
 window.__MY='2026-12-31 12:00';
-window.__BUILD=127;window.__VER=String(window.__BUILD).split('').join('.');
+window.__BUILD=128;window.__VER=String(window.__BUILD).split('').join('.');
 (function(){
   // النسخة المدمجة القديمة (53) بتعتبر أي نسخة «pending» بايزة وترجّع الأصلية.
   // بننضّف العلامتين دول بعد ما الصفحة تشتغل، عشان مايحصلش رجوع لوحده.
@@ -923,11 +923,12 @@ function sel2All(on){
   if(Array.isArray(data))data.forEach(c=>{c.mark=on});
   sel2Sync();
 }
-function sel2Copy(){
+async function sel2Copy(){
   const rs=sel2Checked();
   if(!rs.length)return;
   const txt=rs.map(cardTextOf).filter(Boolean).join('\n\n');
-  copyText(txt,'تم نسخ '+rs.length);
+  sel2Clear();
+  await copyText(txt,'تم نسخ '+rs.length);
   sel2Clear();
 }
 function sel2Delete(){
@@ -1876,7 +1877,7 @@ async function readXlsxRows(file){
     copy.style.flex='1';del.style.flex='1';ed.style.flex='1';
     ed.onclick=()=>{try{if(window.__startMainEdit)window.__startMainEdit(c);else openEdit(c)}catch(e){openEdit(c)}};
     const textIso=isoText(text);
-    copy.onclick=()=>copyText(textIso,'تم النسخ');
+    copy.onclick=()=>{try{const m=a.querySelector('.mark');if(m)m.checked=false;SEL.ids.delete(String(c.id))}catch(e){};copyText(textIso,'تم النسخ')};
     del.onclick=()=>{
       $('askText').textContent='تحذف '+c.name+' نهائي من قاعدة البيانات ومن الصفحة؟ مش هينفع ترجعه تاني.';
       const dlg=$('ask');dlg.returnValue='';
