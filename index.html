@@ -2,12 +2,12 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<!--APPVER:2026-12-31 12:00--><!--BUILD:117-->
+<!--APPVER:2026-12-31 12:00--><!--BUILD:118-->
 <script>
-window.onerror=function(m,src,l,c){try{if(typeof toast==='function')toast('خطأ: '+(m||''))}catch(e){}return false};
+window.onerror=function(m,src,l,c){try{if(typeof toast==='function')toast('خطأ (سطر '+l+'): '+(m||''))}catch(e){}return false};
 window.addEventListener('unhandledrejection',function(ev){try{if(typeof toast==='function')toast('خطأ: '+((ev.reason&&ev.reason.message)||''))}catch(e){}});
 window.__MY='2026-12-31 12:00';
-window.__BUILD=117;window.__VER=String(window.__BUILD).split('').join('.');
+window.__BUILD=118;window.__VER=String(window.__BUILD).split('').join('.');
 (function(){
   // النسخة المدمجة القديمة (53) بتعتبر أي نسخة «pending» بايزة وترجّع الأصلية.
   // بننضّف العلامتين دول بعد ما الصفحة تشتغل، عشان مايحصلش رجوع لوحده.
@@ -70,7 +70,7 @@ window.__OTA=(function(){
         if(!(b>RUN)){if(__force)say('إنت على آخر نسخة ('+RUN+')');return}
         var s2=rd();
         if(s2.bad===b){if(__force)say('النسخة '+b+' فشلت قبل كده، ارفع رقم أعلى');return}
-        if(apply(h)){say('تم التحديث لنسخة '+b)}else if(__force){say('مش قادر أطبّق التحديث')}
+        if(apply(h)){say('تم التحديث لنسخة '+b);try{var k='otaR'+b;if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,'1');setTimeout(function(){try{location.replace(location.pathname+'?v='+b)}catch(e){}},900)}}catch(e){}}else if(__force){say('مش قادر أطبّق التحديث')}
       }).catch(function(){tryUrl(i+1)});
     }catch(e){tryUrl(i+1)}
   }
@@ -438,7 +438,7 @@ const $=id=>document.getElementById(id), form=$('form');
 const KEY='subscribers';
 let timer;
 function toast(msg){
-  const t=$('toast');t.textContent=msg;t.classList.add('show');
+  const t=$('toast');if(!t)return;t.textContent=msg;t.classList.add('show');
   clearTimeout(timer);timer=setTimeout(()=>t.classList.remove('show'),2000);
 }
 const FIELDS=['name','address','land','mobile','cab','box','term','inn','port','notes'];
@@ -473,11 +473,11 @@ function buildCabList(){
   }
   cabList.replaceChildren(...items);
 }
-function syncCab(){
+function syncCab(){try{
   const o=$('cab').selectedOptions[0];
   cabText.textContent=(o&&o.value)?o.textContent:'اختار الكابينة';
   Array.from(cabList.children).forEach(b=>b.classList.toggle('on',b.dataset.v===$('cab').value));
-}
+}catch(err){}}
 function openCab(){
   buildCabList();
   cabSel.classList.add('open');
@@ -519,8 +519,9 @@ function syncDelReqCount(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',syncDelReqCount);else syncDelReqCount();
 let qTimer=null;
-document.addEventListener('input',e=>{
+document.addEventListener('input',e=>{try{
   const t=e.target;
+  if(!t||!t.tagName)return;
   if(!['INPUT','TEXTAREA'].includes(t.tagName)||t.type==='file'||t.type==='radio')return;
   let v=english(t.value);
   if(t.classList.contains('num'))v=v.replace(/[^0-9]/g,'');
@@ -530,7 +531,7 @@ document.addEventListener('input',e=>{
   }
   if(t.id==='port')calc();
   if(t.id==='q'){clearTimeout(qTimer);qTimer=setTimeout(function(){render(false)},140)}
-});
+}catch(err){}});
 
 function comb(port,brand){
   const n=Number(port);
@@ -541,7 +542,7 @@ function comb(port,brand){
 }
 const brand=()=>document.querySelector('[name=brand]:checked').value;
 let __combLock=false;
-function calc(){
+function calc(){try{
   if(__combLock)return;
   const M=$('combM'),N=$('combOn');
   if(!M||!N)return;
@@ -552,8 +553,8 @@ function calc(){
   const m=t.match(/مشط (\d+) على (\d+)/);
   if(m){M.value=m[1];N.value=m[2]}else{M.value='';N.value=''}
   __combLock=false;
-}
-function portFromComb(){
+}catch(err){__combLock=false}}
+function portFromComb(){try{
   if(__combLock)return;
   const M=$('combM'),N=$('combOn');
   if(!M||!N)return;
@@ -566,7 +567,7 @@ function portFromComb(){
   __combLock=true;
   $('port').value=String(n);
   __combLock=false;
-}
+}catch(err){__combLock=false}}
 form.addEventListener('change',e=>{if(e.target.name==='brand'){calc();portFromComb()}});
 form.addEventListener('input',e=>{
   const id=e.target&&e.target.id;
