@@ -2,9 +2,9 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<!--APPVER:2026-12-30 13:20--><!--BUILD:44-->
+<!--APPVER:2026-12-30 13:40--><!--BUILD:45-->
 <script>
-window.__MY='2026-12-30 13:20';
+window.__MY='2026-12-30 13:40';
 (function(){
   try{localStorage.removeItem('appHTML');localStorage.removeItem('appVER')}catch(e){}
 })();
@@ -1214,6 +1214,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
 <button type="button" id="delLocal">🧹 حذف الكل من القائمة المحلية</button>
 <button type="button" id="saveBackup">💾 تنزيل نسخة Excel (xlsx)</button>
 <button type="button" id="renum">🔢 ترقيم الكل من 1</button>
+<button type="button" id="rndCust">🧪 إضافة عميل تجريبي (اختبار الإشعار)</button>
 </div>
 <div id="pushBox" hidden style="display:flex;gap:8px;margin:0 0 10px"><input id="ghTok" type="password" autocomplete="off" placeholder="كود جيت هوب — مرة واحدة بس" style="flex:1;padding:11px;border-radius:12px;border:2px solid #5b4a85;background:#1b1724;color:#efe9ff;font-family:inherit;font-size:14px"><button type="button" id="ghTokSave" style="width:auto;padding:11px 14px">حفظ</button></div>
 <input type="file" id="pushFile" accept=".html,text/html" hidden>
@@ -1456,7 +1457,7 @@ async function readXlsxRows(file){
   }
   window.__draw=draw;
   // ===== تنبيه الأدمن لما فني يحفظ عميل جديد =====
-  let NA={on:false,ids:null,busy:false,timer:null};
+  let NA={on:false,ids:null,init:false,busy:false,timer:null};
   function naSaveIds(){try{localStorage.setItem('newAlertIds',JSON.stringify(Array.from(NA.ids||[])))}catch(e){}}
   function naLabel(){
     const b=$('newAlert');
@@ -1468,7 +1469,8 @@ async function readXlsxRows(file){
       NA.on=localStorage.getItem('newAlert')==='1';
       const raw=localStorage.getItem('newAlertIds');
       NA.ids=raw?new Set(JSON.parse(raw)):null;
-    }catch(e){NA.ids=null}
+      NA.init=!!(NA.ids&&NA.ids.size);
+    }catch(e){NA.ids=null;NA.init=false}
     naLabel();
   }
   async function naPoll(){
@@ -1480,7 +1482,7 @@ async function readXlsxRows(file){
       const res=await api({action:'list'});
       if(res&&res.ok&&Array.isArray(res.data)){
         const cur=new Set(res.data.map(c=>String(c.id)));
-        if(!NA.ids||!NA.ids.size){NA.ids=cur;naSaveIds()}
+        if(!NA.init){NA.ids=new Set(cur);NA.init=true;naSaveIds()}
         else{
           const fresh=res.data.filter(c=>!NA.ids.has(String(c.id)));
           NA.ids=cur;naSaveIds();
@@ -1541,10 +1543,11 @@ async function readXlsxRows(file){
     NA.timer=setInterval(naPoll,vis?NA_FAST:NA_SLOW);
   }
   window.__noteNewId=function(id){if(!NA.ids)return;NA.ids.add(String(id));naSaveIds()};
+  window.__forgetNewId=function(id){try{if(NA.ids)NA.ids.delete(String(id));naSaveIds()}catch(e){}};
   $('newAlert').onclick=()=>{
     NA.on=!NA.on;
     try{localStorage.setItem('newAlert',NA.on?'1':'0')}catch(e){}
-    if(!NA.on){try{localStorage.removeItem('newAlertIds')}catch(e){}NA.ids=null}
+    if(!NA.on){try{localStorage.removeItem('newAlertIds')}catch(e){}NA.ids=null;NA.init=false}
     naLabel();naStart();
     if(!NA.on){toast('التنبيه اتقفل');return}
     let st='';
@@ -1560,6 +1563,40 @@ async function readXlsxRows(file){
     }
     toast('التنبيه شغال '+st+' — بيفحص كل 15 ثانية');
     naPoll();
+  };
+  // زرار اختبار الإشعار: بيضيف عميل على جوجل زي ما لو جه من تليفون تاني
+  $('rndCust').onclick=async()=>{
+    const btn=$('rndCust');
+    if(btn.disabled)return;
+    if(!TOKEN){toast('سجّل دخولك الأول');return}
+    btn.disabled=true;
+    const oldLabel=btn.textContent;
+    btn.textContent='⏳ بجرب...';
+    try{
+      if(!NA.on){NA.on=true;try{localStorage.setItem('newAlert','1')}catch(e){}naLabel();naStart()}
+      try{
+        const b=await api({action:'list'});
+        if(b&&b.ok&&Array.isArray(b.data)){NA.ids=new Set(b.data.map(c=>String(c.id)));NA.init=true;naSaveIds()}
+      }catch(e){}
+      const n=Math.floor(Math.random()*9000+1000);
+      const c={id:'t'+Date.now().toString(36),name:'عميل تجربة '+n,
+        mobile:'010'+String(Math.floor(Math.random()*90000000+10000000)),
+        land:'2'+String(Math.floor(Math.random()*9000000+1000000)),
+        port:String(Math.floor(Math.random()*300)+1),brand:'هواوي',
+        cab:($('cab').options[1]?$('cab').options[1].value:''),
+        box:'',term:'',inn:'',address:'',notes:'',date:new Date().toLocaleDateString('en-GB')};
+      const r=await api({action:'save',customer:c});
+      if(!r||!r.ok){toast('مش قادر أضيف: '+((r&&r.error)||'خطأ'));btn.disabled=false;btn.textContent=oldLabel;return}
+      const nid=String((r&&r.id)||c.id);
+      if(window.__forgetNewId)window.__forgetNewId(nid);
+      if(!cloud)cloud=[];
+      cloud.push(Object.assign({},c,{id:nid}));
+      if(!$('admin').hidden)draw(false);
+      toast('اتضاف على جوجل — الإشعار المفروض ييجي دلوقتي');
+      setTimeout(function(){try{naPoll()}catch(e){}},1200);
+      setTimeout(function(){try{naPoll()}catch(e){}},6000);
+    }catch(e){toast('تعذر الاتصال بجوجل')}
+    btn.disabled=false;btn.textContent=oldLabel;
   };
   naLoad();naStart();
   document.addEventListener('visibilitychange',function(){
