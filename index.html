@@ -2,12 +2,12 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<!--APPVER:2026-12-31 12:00--><!--BUILD:114-->
+<!--APPVER:2026-12-31 12:00--><!--BUILD:117-->
 <script>
 window.onerror=function(m,src,l,c){try{if(typeof toast==='function')toast('خطأ: '+(m||''))}catch(e){}return false};
 window.addEventListener('unhandledrejection',function(ev){try{if(typeof toast==='function')toast('خطأ: '+((ev.reason&&ev.reason.message)||''))}catch(e){}});
 window.__MY='2026-12-31 12:00';
-window.__BUILD=116;window.__VER=String(window.__BUILD).split('').join('.');
+window.__BUILD=117;window.__VER=String(window.__BUILD).split('').join('.');
 (function(){
   // النسخة المدمجة القديمة (53) بتعتبر أي نسخة «pending» بايزة وترجّع الأصلية.
   // بننضّف العلامتين دول بعد ما الصفحة تشتغل، عشان مايحصلش رجوع لوحده.
@@ -30,12 +30,12 @@ window.__OTA=(function(){
   window.setInterval=function(){var id=_si.apply(window,arguments);timers.push(id);return id};
   function rd(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){return {}}}
   function wr(o){try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
-  function bOf(h){var m=/<!--BUILD:(\d+)-->/.exec(h||'');return m?parseInt(m[1],10):0}
+  function bOf(h){h=h||'';var a=/<!--BUILD:(\d+)-->/.exec(h),b=/window\.__BUILD=(\d+)/.exec(h);var x=a?parseInt(a[1],10):0,y=b?parseInt(b[1],10):0;return Math.max(x,y)}
   var RUN=window.__BUILD||0, st=rd();
   function say(m){try{if(typeof toast==='function')toast(m)}catch(e){}}
   function apply(html){
     var b=bOf(html); if(!b||!(b>RUN))return false;
-    st=rd(); if(st.bad===b)return false;
+    st=rd(); if(st.bad&&b>st.bad){st.bad=null;wr(st);} if(st.bad===b){if(!__force)return false; st.bad=null; wr(st);}
     var doc;
     try{doc=new DOMParser().parseFromString(html,'text/html')}catch(e){return false}
     var codes=[],ss=doc.querySelectorAll('script');
@@ -70,7 +70,7 @@ window.__OTA=(function(){
         if(!(b>RUN)){if(__force)say('إنت على آخر نسخة ('+RUN+')');return}
         var s2=rd();
         if(s2.bad===b){if(__force)say('النسخة '+b+' فشلت قبل كده، ارفع رقم أعلى');return}
-        if(!apply(h)&&__force)say('مش قادر أطبّق التحديث');
+        if(apply(h)){say('تم التحديث لنسخة '+b)}else if(__force){say('مش قادر أطبّق التحديث')}
       }).catch(function(){tryUrl(i+1)});
     }catch(e){tryUrl(i+1)}
   }
