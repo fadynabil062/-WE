@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<!--APPVER:2026-12-31 12:00--><!--BUILD:122-->
+<!--APPVER:2026-12-31 12:00--><!--BUILD:123-->
 <script>
 window.onerror=function(m,src,l,c){try{window.__showErr&&window.__showErr((m||'')+' @ '+l+':'+c)}catch(e){}return false};
 window.addEventListener('error',function(ev){try{window.__showErr&&window.__showErr((ev.message||'')+' @ '+(ev.filename||'?')+':'+(ev.lineno||'?')+':'+(ev.colno||'?')+((ev.error&&ev.error.stack)?(' | '+String(ev.error.stack).split('\n').slice(1,3).join(' | ')):''))}catch(e){}},true);
@@ -17,7 +17,7 @@ window.__showErr=function(t){try{
 }catch(e){}};
 window.addEventListener('unhandledrejection',function(ev){try{if(typeof toast==='function')toast('خطأ: '+((ev.reason&&ev.reason.message)||''))}catch(e){}});
 window.__MY='2026-12-31 12:00';
-window.__BUILD=122;window.__VER=String(window.__BUILD).split('').join('.');
+window.__BUILD=123;window.__VER=String(window.__BUILD).split('').join('.');
 (function(){
   // النسخة المدمجة القديمة (53) بتعتبر أي نسخة «pending» بايزة وترجّع الأصلية.
   // بننضّف العلامتين دول بعد ما الصفحة تشتغل، عشان مايحصلش رجوع لوحده.
@@ -1379,6 +1379,7 @@ function applyPaste(raw){
   if(set('inn',d.inn))n++;
   if(set('port',d.port))n++;
   if(set('notes',d.notes))n++;
+  try{calc()}catch(e){}
   if(!n){toast('مفيش بيانات واضحة في النص');return false}
   toast('اتملا '+n+' خانة. راجعها واحفظ');
   return true;
