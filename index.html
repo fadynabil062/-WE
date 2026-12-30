@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<!--APPVER:2026-12-31 12:00--><!--BUILD:123-->
+<!--APPVER:2026-12-31 12:00--><!--BUILD:124-->
 <script>
 window.onerror=function(m,src,l,c){try{window.__showErr&&window.__showErr((m||'')+' @ '+l+':'+c)}catch(e){}return false};
 window.addEventListener('error',function(ev){try{window.__showErr&&window.__showErr((ev.message||'')+' @ '+(ev.filename||'?')+':'+(ev.lineno||'?')+':'+(ev.colno||'?')+((ev.error&&ev.error.stack)?(' | '+String(ev.error.stack).split('\n').slice(1,3).join(' | ')):''))}catch(e){}},true);
@@ -17,7 +17,7 @@ window.__showErr=function(t){try{
 }catch(e){}};
 window.addEventListener('unhandledrejection',function(ev){try{if(typeof toast==='function')toast('خطأ: '+((ev.reason&&ev.reason.message)||''))}catch(e){}});
 window.__MY='2026-12-31 12:00';
-window.__BUILD=123;window.__VER=String(window.__BUILD).split('').join('.');
+window.__BUILD=124;window.__VER=String(window.__BUILD).split('').join('.');
 (function(){
   // النسخة المدمجة القديمة (53) بتعتبر أي نسخة «pending» بايزة وترجّع الأصلية.
   // بننضّف العلامتين دول بعد ما الصفحة تشتغل، عشان مايحصلش رجوع لوحده.
@@ -1178,13 +1178,13 @@ function buildChime(){
   dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,1,true);
   dv.setUint32(24,sr,true);dv.setUint32(28,sr*2,true);dv.setUint16(32,2,true);dv.setUint16(34,16,true);
   ws(36,'data');dv.setUint32(40,n*2,true);
-  const notes=[[880,0,0.34],[1318.51,0.10,0.30],[2637,0.10,0.08]];
+  const notes=[[784,0,0.20],[587.33,0.12,0.17]];
   for(let i2=0;i2<n;i2++){
     const t=i2/sr;let v=0;
     for(let k=0;k<notes.length;k++){
       const p=notes[k],st=t-p[1];
       if(st<0||st>0.5)continue;
-      const env=st<0.008?(st/0.008):Math.exp(-(st-0.008)/0.12);
+      const env=st<0.012?(st/0.012):Math.exp(-(st-0.012)/0.16);
       v+=Math.sin(2*Math.PI*p[0]*st)*p[2]*env;
     }
     v=v>1?1:(v<-1?-1:v);
@@ -1199,15 +1199,15 @@ function beep(){
     const a=audioCtx();if(!a)return;
     const play=function(){
       const t=a.currentTime+0.02;
-      [[880,0,0.32],[1318.51,0.10,0.28],[2637,0.10,0.07]].forEach(function(p){
+      [[784,0,0.18],[587.33,0.12,0.15]].forEach(function(p){
         const o=a.createOscillator(),g=a.createGain();
         o.type='sine';o.frequency.value=p[0];
         const st=t+p[1];
         g.gain.setValueAtTime(0.0001,st);
         g.gain.exponentialRampToValueAtTime(p[2],st+0.008);
-        g.gain.exponentialRampToValueAtTime(0.0001,st+0.42);
+        g.gain.exponentialRampToValueAtTime(0.0001,st+0.34);
         o.connect(g);g.connect(a.destination);
-        o.start(st);o.stop(st+0.46);
+        o.start(st);o.stop(st+0.38);
       });
     };
     if(a.state==='suspended'){const r=a.resume();if(r&&r.then)r.then(play).catch(function(){});else play()}
@@ -1256,7 +1256,7 @@ function chime(){
   try{
     if(!__sndUrl)__sndUrl=buildChime();
     if(!__sndEl){__sndEl=new Audio(__sndUrl);__sndEl.preload='auto';try{__sndEl.setAttribute('playsinline','')}catch(e){}}
-    try{__sndEl.volume=1}catch(e){}
+    try{__sndEl.volume=0.35}catch(e){}
     try{__sndEl.currentTime=0}catch(e){}
     const p=__sndEl.play();
     if(p&&p.catch)p.catch(function(){beep()});
@@ -1270,7 +1270,7 @@ function chime(){
       if(!__sndUrl)__sndUrl=buildChime();
       if(!__sndEl){__sndEl=new Audio(__sndUrl);__sndEl.preload='auto'}
       __sndEl.volume=0;
-      const restore=function(){try{__sndEl.pause();__sndEl.currentTime=0;__sndEl.volume=1}catch(e){}};
+      const restore=function(){try{__sndEl.pause();__sndEl.currentTime=0;__sndEl.volume=0.35}catch(e){}};
       const pr=__sndEl.play();
       if(pr&&pr.then)pr.then(restore).catch(restore);
       setTimeout(restore,700);
@@ -1921,8 +1921,9 @@ async function readXlsxRows(file){
   }
   window.__draw=draw;
   // ===== تنبيه الأدمن لما فني يحفظ عميل جديد =====
-  let NA={on:false,ids:null,init:false,busy:false,timer:null};
+  let NA={on:false,ids:null,seen:null,init:false,busy:false,timer:null};
   function naSaveIds(){try{localStorage.setItem('newAlertIds',JSON.stringify(Array.from(NA.ids||[])))}catch(e){}}
+  function naSaveSeen(){try{const a=Array.from(NA.seen||[]);localStorage.setItem('naSeen',JSON.stringify(a.slice(-800)))}catch(e){}}
   function naLabel(){
     const b=$('newAlert');
     if(b)b.textContent=NA.on?'🔔 تنبيه العملاء الجدد: شغال':'🔔 تنبيه العملاء الجدد: مقفول';
@@ -1934,6 +1935,7 @@ async function readXlsxRows(file){
       const raw=localStorage.getItem('newAlertIds');
       NA.ids=raw?new Set(JSON.parse(raw)):null;
       NA.init=!!(NA.ids&&NA.ids.size);
+      try{const sr=localStorage.getItem('naSeen');NA.seen=new Set(sr?JSON.parse(sr):[])}catch(e){NA.seen=new Set()}
     }catch(e){NA.ids=null;NA.init=false}
     naLabel();
   }
@@ -1948,13 +1950,15 @@ async function readXlsxRows(file){
         const cur=new Set(res.data.map(c=>String(c.id)));
         if(!NA.init){NA.ids=new Set(cur);NA.init=true;naSaveIds()}
         else{
-          const fresh=res.data.filter(c=>!NA.ids.has(String(c.id)));
+          const seen=NA.seen||(NA.seen=new Set());
+          const fresh=res.data.filter(c=>!NA.ids.has(String(c.id))&&!seen.has(String(c.id)));
           NA.ids=cur;naSaveIds();
           if(fresh.length){
             const n=fresh[0];
+            fresh.forEach(function(c){seen.add(String(c.id))});naSaveSeen();
             chime();
-            nativeNotify(fresh.length===1?(n.name||'عميل جديد'):(fresh.length+' عملاء جداد'),'عميل جديد'+(n.land?(' · أرضي '+n.land):'')+(n.address?(' · '+n.address):''));
-            if(!(window.FreeApp&&typeof window.FreeApp.scheduleNotification==='function'))notifyNew(n,fresh.length);
+            const _okN=nativeNotify(fresh.length===1?(n.name||'عميل جديد'):(fresh.length+' عملاء جداد'),'عميل جديد'+(n.land?(' · أرضي '+n.land):'')+(n.address?(' · '+n.address):''));
+            if(!_okN)notifyNew(n,fresh.length);
             banner(fresh.length===1?'عميل جديد':(fresh.length+' عملاء جداد'),(n.name||'')+(n.land?(' — '+n.land):''));
             toast(fresh.length===1?('عميل جديد: '+(n.name||'')):('فيه '+fresh.length+' عملاء جداد'));
             if(!$('admin').hidden){cloud=res.data;if(typeof saveCloud==='function')saveCloud(res.data);draw(false)}
@@ -1983,7 +1987,7 @@ async function readXlsxRows(file){
     try{
       if(typeof Notification==='undefined')return;
       if(Notification.permission!=='granted')return;
-      const opts={body:body,icon:'icon-512.png',badge:'icon-512.png',tag:'newCustomer',renotify:true,requireInteraction:true,vibrate:[90,50,90]};
+      const opts={body:body,icon:'icon-512.png',badge:'icon-512.png',tag:'newCustomer',renotify:false,requireInteraction:true,vibrate:[90,50,90]};
       const show=function(reg){
         if(reg&&reg.showNotification){
           try{
