@@ -2,8 +2,9 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<!--APPVER:2026-12-31 12:00--><!--BUILD:125-->
+<!--APPVER:2026-12-31 12:00--><!--BUILD:126-->
 <script>
+try{for(var __k=1;__k<900;__k++){try{clearInterval(__k)}catch(e){}try{clearTimeout(__k)}catch(e){}}}catch(e){}
 window.onerror=function(m,src,l,c){try{window.__showErr&&window.__showErr((m||'')+' @ '+l+':'+c)}catch(e){}return false};
 window.addEventListener('error',function(ev){try{window.__showErr&&window.__showErr((ev.message||'')+' @ '+(ev.filename||'?')+':'+(ev.lineno||'?')+':'+(ev.colno||'?')+((ev.error&&ev.error.stack)?(' | '+String(ev.error.stack).split('\n').slice(1,3).join(' | ')):''))}catch(e){}},true);
 window.addEventListener('unhandledrejection',function(ev){try{window.__showErr&&window.__showErr('promise: '+((ev.reason&&(ev.reason.message||ev.reason))||'?'))}catch(e){}});
@@ -17,7 +18,7 @@ window.__showErr=function(t){try{
 }catch(e){}};
 window.addEventListener('unhandledrejection',function(ev){try{if(typeof toast==='function')toast('خطأ: '+((ev.reason&&ev.reason.message)||''))}catch(e){}});
 window.__MY='2026-12-31 12:00';
-window.__BUILD=125;window.__VER=String(window.__BUILD).split('').join('.');
+window.__BUILD=126;window.__VER=String(window.__BUILD).split('').join('.');
 (function(){
   // النسخة المدمجة القديمة (53) بتعتبر أي نسخة «pending» بايزة وترجّع الأصلية.
   // بننضّف العلامتين دول بعد ما الصفحة تشتغل، عشان مايحصلش رجوع لوحده.
@@ -1451,7 +1452,8 @@ if(!broken&&data.some(c=>!c.id)){
   });
 })();
 addEventListener('online',flush);
-setInterval(function(){if(outbox.length&&navigator.onLine)flush()},20000);
+function __outboxTick(){try{if(outbox.length&&navigator.onLine)flush()}catch(e){}}
+setInterval(__outboxTick,20000);
 // منع سحب الصفحة لتحت من أولها إنه يعمل تحديث مفاجئ
 let _ty=0;
 document.addEventListener('touchstart',e=>{if(e.touches.length===1)_ty=e.touches[0].clientY},{passive:true});
@@ -2072,10 +2074,13 @@ async function readXlsxRows(file){
     btn.disabled=false;btn.textContent=oldLabel;
   };
   naLoad();naStart();
-  document.addEventListener('visibilitychange',function(){
-    naStart();
-    if(document.visibilityState==='visible')naPoll();
-  });
+  document.addEventListener('visibilitychange',function(ev){
+    try{ev.stopImmediatePropagation()}catch(e){}
+    try{for(var i=1;i<900;i++){try{clearInterval(i)}catch(e){}}}catch(e){}
+    try{if(typeof __outboxTick==='function')setInterval(__outboxTick,20000)}catch(e){}
+    try{naStart()}catch(e){}
+    try{if(document.visibilityState==='visible')naPoll()}catch(e){}
+  },true);
   window.__permDelete=(ids)=>{
     ids=(ids||[]).map(String).filter(Boolean);
     if(!ids.length)return false;
