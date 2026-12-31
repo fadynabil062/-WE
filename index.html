@@ -2,13 +2,13 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<!--APPVER:2026-12-31 23:45--><!--BUILD:188-->
+<!--APPVER:2026-12-31 23:55--><!--BUILD:189-->
 <script>
 try{var __p=setInterval(function(){},999);clearInterval(__p);window.__tmBase=__p;for(var __k=1;__k<__p;__k++){try{clearInterval(__k)}catch(e){}try{clearTimeout(__k)}catch(e){}}}catch(e){}
 window.onerror=function(m,src,l,c){try{if(typeof toast==='function')toast('خطأ (سطر '+l+'): '+(m||''))}catch(e){}return false};
 window.addEventListener('unhandledrejection',function(ev){try{var __m=String((ev.reason&&ev.reason.message)||'');if(/fetch|network|offline|abort|timeout|load failed/i.test(__m))return;if(typeof toast==='function')toast('خطأ: '+__m)}catch(e){}});
-window.__MY='2026-12-31 23:45';
-window.__BUILD=188;window.__VER=String(window.__BUILD).split('').join('.');
+window.__MY='2026-12-31 23:55';
+window.__BUILD=189;window.__VER=String(window.__BUILD).split('').join('.');
 (function(){
   // النسخة المدمجة القديمة (53) بتعتبر أي نسخة «pending» بايزة وترجّع الأصلية.
   // بننضّف العلامتين دول بعد ما الصفحة تشتغل، عشان مايحصلش رجوع لوحده.
@@ -2127,7 +2127,7 @@ async function readXlsxRows(file){
     }
     if(!rows.length)$('table').append(el('p',allRows.length?'مفيش نتايج.':'لسه مفيش سجلات.'));
   }
-  window.__draw=draw;
+  window.__draw=draw;window.__allRows=all;window.__cloudGet=function(){return cloud};window.__setCloud=function(v){cloud=v;sheetCache=v};
   // ===== تنبيه الأدمن لما فني يحفظ عميل جديد =====
   let NA={on:false,ids:null,seen:null,init:false,busy:false,timer:null};
   function naSaveIds(){try{localStorage.setItem('newAlertIds',JSON.stringify(Array.from(NA.ids||[])))}catch(e){}}
@@ -3288,17 +3288,33 @@ setTimeout(function(){
   }
   var F=['name','address','land','mobile','cab','box','term','inn','port','notes'];
   function score(c){var n=0;for(var i=0;i<F.length;i++){if(String(c[F[i]]||'').trim())n++}return n}
+  function keyOf(v){
+    var n=normL(v);
+    if(!n)return '';
+    n=n.replace(/^0+/,'');
+    if(n.indexOf('20')===0&&n.length>10)n=n.slice(2);
+    if(n.length<6)return '';
+    return n;
+  }
   function groups(){
+    var seen=new Set(),rows=[];
+    var base=[];try{base=(typeof window.__allRows==='function'?window.__allRows():(cloud||[]))}catch(e){base=[]}
+    base.concat(data||[]).forEach(function(c){
+      if(!c)return;
+      var k=String(c.id);
+      if(seen.has(k))return;
+      seen.add(k);rows.push(c);
+    });
     var m=new Map();
-    (data||[]).forEach(function(c){
-      if(!c.own)return;
-      var n=normL(c.land);
-      if(!n||n==='0')return;
+    rows.forEach(function(c){
+      var n=keyOf(c.land);
+      if(!n)return;
       if(!m.has(n))m.set(n,[]);
       m.get(n).push(c);
     });
     var out=[];
     m.forEach(function(arr,n){if(arr.length>1)out.push({n:n,arr:arr})});
+    out.sort(function(a,b){return b.arr.length-a.arr.length});
     return out;
   }
   function ready(){
@@ -3310,10 +3326,10 @@ setTimeout(function(){
     box.insertBefore(b,anchor||null);
     b.onclick=function(){
       var g=groups();
-      if(!g.length){alert('مفيش أرقام أرضية مكررة في القائمة 👌');return}
+      if(!g.length){alert('مفيش أرقام أرضية مكررة 👌');return}
       var extra=0;g.forEach(function(x){extra+=x.arr.length-1});
-      var names=g.slice(0,5).map(function(x){return '• '+x.arr[0].name+' — '+x.arr[0].land+' ('+x.arr.length+')'}).join('\n');
-      if(!confirm('فيه '+extra+' سجل مكرر في '+g.length+' رقم أرضي:\n\n'+names+(g.length>5?'\n• ...':'')+'\n\nهحتفظ بسجل واحد لكل رقم (الأكمل بيانات) وأحذف الباقي من القائمة.\n\nنكمل؟'))return;
+      var lines=g.slice(0,6).map(function(x){return '• '+x.arr[0].name+' — '+x.arr[0].land+' ('+x.arr.length+' مرة)'}).join('\n');
+      if(!confirm('فيه '+extra+' سجل مكرر في '+g.length+' رقم أرضي:\n\n'+lines+(g.length>6?'\n• ...':'')+'\n\nهحتفظ بسجل واحد لكل رقم (الأكمل بيانات) وأحذف الباقي من قاعدة البيانات ومن القائمة.\n\nنكمل؟'))return;
       var kill=[];
       g.forEach(function(x){
         var srt=x.arr.slice().sort(function(a,b){
@@ -3322,13 +3338,22 @@ setTimeout(function(){
         });
         srt.slice(1).forEach(function(c){kill.push(c)});
       });
-      var ids=new Set(kill.map(function(c){return String(c.id)}));
-      var next=(data||[]).filter(function(c){return !ids.has(String(c.id))});
-      if(store(next)){
-        kill.forEach(function(c){try{hideId(c.id,c)}catch(e){}});
-        try{render()}catch(e){}
-        toast('اتحذف '+kill.length+' سجل مكرر ✅');
-      }else{alert('مش قادر أحفظ التعديل')}
+      var ids=kill.map(function(c){return String(c.id)});
+      var done=false;
+      try{
+        if(typeof window.__permDelete==='function'){
+          done=!!window.__permDelete(ids);
+        }
+      }catch(e){done=false}
+      if(!done){
+        var set=new Set(ids);
+        var next=(data||[]).filter(function(c){return !set.has(String(c.id))});
+        if(!store(next)){alert('مش قادر أحفظ التعديل');return}
+        try{var cc2=(typeof window.__cloudGet==='function'?window.__cloudGet():null);if(cc2){cc2=cc2.filter(function(c){return !set.has(String(c.id))});if(typeof window.__setCloud==='function')window.__setCloud(cc2)}}catch(e){}
+      }
+      try{render()}catch(e){}
+      try{if(typeof window.__draw==='function')window.__draw()}catch(e){}
+      toast('اتحذف '+kill.length+' سجل مكرر ✅');
     };
     return true;
   }
