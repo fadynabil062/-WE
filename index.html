@@ -2,13 +2,13 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<!--APPVER:2026-12-31 17:20--><!--BUILD:174-->
+<!--APPVER:2026-12-31 17:50--><!--BUILD:176-->
 <script>
 try{var __p=setInterval(function(){},999);clearInterval(__p);window.__tmBase=__p;for(var __k=1;__k<__p;__k++){try{clearInterval(__k)}catch(e){}try{clearTimeout(__k)}catch(e){}}}catch(e){}
 window.onerror=function(m,src,l,c){try{if(typeof toast==='function')toast('خطأ (سطر '+l+'): '+(m||''))}catch(e){}return false};
 window.addEventListener('unhandledrejection',function(ev){try{var __m=String((ev.reason&&ev.reason.message)||'');if(/fetch|network|offline|abort|timeout|load failed/i.test(__m))return;if(typeof toast==='function')toast('خطأ: '+__m)}catch(e){}});
-window.__MY='2026-12-31 17:20';
-window.__BUILD=174;window.__VER=String(window.__BUILD).split('').join('.');
+window.__MY='2026-12-31 17:50';
+window.__BUILD=176;window.__VER=String(window.__BUILD).split('').join('.');
 (function(){
   // النسخة المدمجة القديمة (53) بتعتبر أي نسخة «pending» بايزة وترجّع الأصلية.
   // بننضّف العلامتين دول بعد ما الصفحة تشتغل، عشان مايحصلش رجوع لوحده.
@@ -408,6 +408,8 @@ html.day .credit .crL,html.day .credit .crN,html.day .credit .crV{color:#8a6d1d}
 .day .cMini{color:#7a5bd0}
 .cabCard .cWarn{font-size:12.5px;color:#e6b34d;margin:-4px 0 9px;line-height:1.4}
 #cabAdd{font-family:inherit;font-size:16px;padding:12px;border-radius:14px;border:0;background:linear-gradient(135deg,#7b5cc4,#5a3fa0);color:#fff;font-weight:700}
+.cabSearchRow{display:block;margin:12px 0 8px}
+#cabQ{width:100%;flex:none}
 .cabCard{background:#242028;border:1px solid #3a3348;border-radius:16px;padding:13px;margin-bottom:10px;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .cabCard .cRow{display:flex;gap:6px;align-items:baseline;font-size:14px;line-height:1.9}
 .cabCard .cK{opacity:.6;white-space:nowrap}
@@ -1742,7 +1744,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
 <div class="cabRow">
 <div class="geoRow" id="cabGeo" role="button" tabindex="0">
 <div class="gIc">📍</div>
-<div class="gTx"><div class="gT">إرسال موقعك الحالي</div><div class="gS">دقة تصل إلى ٩ أمتار</div></div>
+<div class="gTx"><div class="gT">إرسال موقعك الحالي</div></div>
 </div>
 <div id="cabGeoState" class="cabHint"></div>
 <button type="button" id="cabOpenMap" style="display:none">افتح جوجل ماب وانسخ لينك المكان</button>
@@ -1750,6 +1752,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
 </div>
 <button type="button" id="cabAdd">➕ إضافة الكابينة</button>
 </div>
+<div class="cabRow cabSearchRow"><input id="cabQ" autocomplete="off" placeholder="ابحث في الكباين: رقم الكابينة أو الكود أو العنوان"></div>
 <div id="cabCards"></div>
 <button type="button" id="cabTrashBtn" hidden>السلة</button>
 <div id="cabTrashWrap" hidden><div class="trHead">الكباين المحذوفة</div><div id="cabTrashList"></div></div>
@@ -2896,6 +2899,18 @@ setTimeout(function(){
   {name:'4-8',code:'37-24-2-11',msan:'37-24-2-11',loc:'بجوار قطعه رقم 63 أمام مسجد الرضوان، رجال الاعمال',link:'27.2739648, 31.2859104'}
 ];
   var PIN='1997';
+  try{
+    if(inC){
+      function preMsan(){
+        if(!(inC.value||'').trim()){
+          inC.value='11-2-24-';
+          try{inC.setSelectionRange(inC.value.length,inC.value.length)}catch(e){}
+        }
+      }
+      inC.addEventListener('focus',preMsan);
+      inC.addEventListener('click',preMsan);
+    }
+  }catch(e){}
   function tLoad(){try{var a=JSON.parse(localStorage.getItem('weCabsTrash')||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
   function tSave(a){try{localStorage.setItem('weCabsTrash',JSON.stringify(a))}catch(e){}}
   function askPin(cb){
@@ -3013,9 +3028,16 @@ setTimeout(function(){
   function render(){
     var a=load();
     list.innerHTML='';
-    var cnt=document.getElementById('cabCount');if(cnt)cnt.textContent=String(a.length);
+    var qEl=document.getElementById('cabQ');
+    var q=qEl?String(qEl.value||'').trim().toLowerCase():'';
+    var items=a.map(function(c,i){return {c:c,i:i}});
+    items.sort(function(x,y){var tx=Number(x.c.ts)||0,ty=Number(y.c.ts)||0;if(ty!==tx)return ty-tx;return y.i-x.i});
+    if(q)items=items.filter(function(o){var c=o.c;return ((c.name||'')+' '+(c.code||'')+' '+(c.msan||'')+' '+(c.loc||'')).toLowerCase().indexOf(q)>=0});
+    var cnt=document.getElementById('cabCount');if(cnt)cnt.textContent=String(q?items.length:a.length);
     if(!a.length){var d=document.createElement('div');d.className='cabEmpty';d.textContent='مفيش كبائن مضافة لسه. اكتب فوق واضغط إضافة.';list.appendChild(d);renderTrash();return}
-    a.forEach(function(c,i){
+    if(!items.length){var d2=document.createElement('div');d2.className='cabEmpty';d2.textContent='مفيش كباين بالاسم أو الكود ده.';list.appendChild(d2);renderTrash();return}
+    items.forEach(function(o,n){
+      var c=o.c,i=o.i;
       var card=document.createElement('div');card.className='cabCard';
       function row(k,v,cls){
         var r=document.createElement('div');r.className='cRow';
@@ -3028,7 +3050,7 @@ setTimeout(function(){
       bEd.onclick=function(ev){try{ev.stopPropagation()}catch(e){};openEdit(i)};
       card.appendChild(bEd);
       var hr=document.createElement('div');hr.className='cRow';
-      var noEl=document.createElement('span');noEl.className='cNo';noEl.textContent=String(i+1);
+      var noEl=document.createElement('span');noEl.className='cNo';noEl.textContent=String(n+1);
       var kEl=document.createElement('span');kEl.className='cK';kEl.textContent='كابينه :';
       var vEl=document.createElement('span');vEl.className='cV cLtr';vEl.textContent=c.name||'-';
       hr.appendChild(noEl);hr.appendChild(kEl);hr.appendChild(vEl);card.appendChild(hr);
@@ -3122,6 +3144,12 @@ setTimeout(function(){
   function add(){
     var n=(inN.value||'').trim(),k=(inC.value||'').trim(),ms=k,l=(inL.value||'').trim(),lk=(inK.value||'').trim();
     if(!n&&!k){say('اكتب اسم الكابينة أو كودها');try{inN.focus()}catch(e){}return}
+    if(!lk){
+      say('لازم تضيف الموقع الأول');
+      setState('لازم تضيف الموقع الأول قبل الحفظ: دوس «إرسال موقعك الحالي» أو الصق لينك المكان','err');
+      try{var gb=document.getElementById('cabGeo');if(gb)gb.scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}
+      return;
+    }
     var arr=load();
     arr.unshift({name:n,code:k,msan:ms,loc:l,link:lk,ts:Date.now()});
     save(arr);render();
@@ -3201,6 +3229,8 @@ setTimeout(function(){
     if(!w.hidden)try{w.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}
   };
   addB.onclick=add;
+  var qBox=document.getElementById('cabQ');
+  if(qBox)qBox.addEventListener('input',function(){render()});
   [inN,inC,inL,inK].forEach(function(el){if(!el)return;el.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();add()}})});
   render();
   window.__cabRender=render;window.__cabDest=destOf;window.__cabTarget=targetOf;
