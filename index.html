@@ -2,13 +2,13 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<!--APPVER:2027-01-01 04:00--><!--BUILD:203-->
+<!--APPVER:2027-01-01 04:15--><!--BUILD:204-->
 <script>
 try{var __p=setInterval(function(){},999);clearInterval(__p);window.__tmBase=__p;for(var __k=1;__k<__p;__k++){try{clearInterval(__k)}catch(e){}try{clearTimeout(__k)}catch(e){}}}catch(e){}
 window.onerror=function(m,src,l,c){try{if(typeof toast==='function')toast('خطأ (سطر '+l+'): '+(m||''))}catch(e){}return false};
 window.addEventListener('unhandledrejection',function(ev){try{var __m=String((ev.reason&&ev.reason.message)||'');if(/fetch|network|offline|abort|timeout|load failed/i.test(__m))return;if(typeof toast==='function')toast('خطأ: '+__m)}catch(e){}});
-window.__MY='2027-01-01 04:00';
-window.__BUILD=203;window.__VER=String(window.__BUILD).split('').join('.');
+window.__MY='2027-01-01 04:15';
+window.__BUILD=204;window.__VER=String(window.__BUILD).split('').join('.');
 (function(){
   // النسخة المدمجة القديمة (53) بتعتبر أي نسخة «pending» بايزة وترجّع الأصلية.
   // بننضّف العلامتين دول بعد ما الصفحة تشتغل، عشان مايحصلش رجوع لوحده.
@@ -3456,6 +3456,29 @@ setTimeout(function(){
     if(vis(cabEl())){inCab=false;try{if(window.__closeCab)window.__closeCab()}catch(e){};return}
     if(vis(adminEl())){inAdmin=false;try{if(window.__closeAdmin)window.__closeAdmin()}catch(e){};return}
   });
+})();
+</script>
+<button type="button" id="upBtn" aria-label="لأعلى">↑</button>
+<style>
+#upBtn{position:fixed;left:14px;bottom:76px;z-index:700;width:48px;height:48px;border-radius:50%;border:2px solid #8b6cc4;background:linear-gradient(135deg,#5c2d91,#2a1a45);color:#fff;font-size:22px;line-height:1;display:none;align-items:center;justify-content:center;box-shadow:0 8px 22px #000000a6;padding:0;font-family:inherit}
+#upBtn.on{display:flex}
+#upBtn:active{filter:brightness(1.15)}
+.day #upBtn{background:linear-gradient(135deg,#fff8e1,#e6c566);color:#3b2f0b;border-color:#c9a227;box-shadow:0 8px 22px #b8914a66}
+</style>
+<script>
+(function(){
+  var b=document.getElementById('upBtn');
+  if(!b)return;
+  function upd(){
+    var y=window.pageYOffset||document.documentElement.scrollTop||0;
+    b.classList.toggle('on',y>260);
+  }
+  window.addEventListener('scroll',upd,{passive:true});
+  setInterval(upd,700);
+  b.onclick=function(){
+    try{window.scrollTo({top:0,behavior:'smooth'})}catch(e){window.scrollTo(0,0)}
+  };
+  upd();
 })();
 </script>
 </body>
