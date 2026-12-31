@@ -2,13 +2,13 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<!--APPVER:2027-01-01 00:05--><!--BUILD:190-->
+<!--APPVER:2027-01-01 00:20--><!--BUILD:191-->
 <script>
 try{var __p=setInterval(function(){},999);clearInterval(__p);window.__tmBase=__p;for(var __k=1;__k<__p;__k++){try{clearInterval(__k)}catch(e){}try{clearTimeout(__k)}catch(e){}}}catch(e){}
 window.onerror=function(m,src,l,c){try{if(typeof toast==='function')toast('خطأ (سطر '+l+'): '+(m||''))}catch(e){}return false};
 window.addEventListener('unhandledrejection',function(ev){try{var __m=String((ev.reason&&ev.reason.message)||'');if(/fetch|network|offline|abort|timeout|load failed/i.test(__m))return;if(typeof toast==='function')toast('خطأ: '+__m)}catch(e){}});
-window.__MY='2027-01-01 00:05';
-window.__BUILD=190;window.__VER=String(window.__BUILD).split('').join('.');
+window.__MY='2027-01-01 00:20';
+window.__BUILD=191;window.__VER=String(window.__BUILD).split('').join('.');
 (function(){
   // النسخة المدمجة القديمة (53) بتعتبر أي نسخة «pending» بايزة وترجّع الأصلية.
   // بننضّف العلامتين دول بعد ما الصفحة تشتغل، عشان مايحصلش رجوع لوحده.
@@ -3352,9 +3352,22 @@ setTimeout(function(){
         if(!store(next)){alert('مش قادر أحفظ التعديل');return}
         try{var cc2=(typeof window.__cloudGet==='function'?window.__cloudGet():null);if(cc2){cc2=cc2.filter(function(c){return !set.has(String(c.id))});if(typeof window.__setCloud==='function')window.__setCloud(cc2)}}catch(e){}
       }
+      /* امسحهم من الكاش المحفوظ ومن طابور الرفع عشان ميرجعوش تاني */
+      try{
+        var cc=JSON.parse(localStorage.getItem('cloudCache')||'[]');
+        if(Array.isArray(cc)){cc=cc.filter(function(c){return ids.indexOf(String(c.id))<0});localStorage.setItem('cloudCache',JSON.stringify(cc))}
+      }catch(e){}
+      try{
+        if(typeof outbox!=='undefined'&&outbox&&outbox.length){
+          var b4=outbox.length;
+          outbox=outbox.filter(function(x){return !(x&&x.customer&&ids.indexOf(String(x.customer.id))>=0)});
+          if(outbox.length!==b4){try{localStorage.setItem('outbox',JSON.stringify(outbox))}catch(e){}}
+        }
+      }catch(e){}
       try{render()}catch(e){}
       try{if(typeof window.__draw==='function')window.__draw()}catch(e){}
-      toast('اتحذف '+kill.length+' سجل مكرر ✅');
+      var off=(typeof navigator!=='undefined'&&navigator.onLine===false);
+      toast('اتحذف '+kill.length+' سجل مكرر ✅'+(off?' — هيتمسحوا من جوجل أول ما النت يرجع':''));
     };
     return true;
   }
