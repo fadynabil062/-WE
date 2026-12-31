@@ -2,13 +2,13 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<!--APPVER:2026-12-31 12:00--><!--BUILD:130-->
+<!--APPVER:2026-12-31 12:00--><!--BUILD:133-->
 <script>
 try{var __p=setInterval(function(){},999);clearInterval(__p);window.__tmBase=__p;for(var __k=1;__k<__p;__k++){try{clearInterval(__k)}catch(e){}try{clearTimeout(__k)}catch(e){}}}catch(e){}
 window.onerror=function(m,src,l,c){try{if(typeof toast==='function')toast('خطأ (سطر '+l+'): '+(m||''))}catch(e){}return false};
 window.addEventListener('unhandledrejection',function(ev){try{var __m=String((ev.reason&&ev.reason.message)||'');if(/fetch|network|offline|abort|timeout|load failed/i.test(__m))return;if(typeof toast==='function')toast('خطأ: '+__m)}catch(e){}});
 window.__MY='2026-12-31 12:00';
-window.__BUILD=130;window.__VER=String(window.__BUILD).split('').join('.');
+window.__BUILD=133;window.__VER=String(window.__BUILD).split('').join('.');
 (function(){
   // النسخة المدمجة القديمة (53) بتعتبر أي نسخة «pending» بايزة وترجّع الأصلية.
   // بننضّف العلامتين دول بعد ما الصفحة تشتغل، عشان مايحصلش رجوع لوحده.
@@ -263,7 +263,8 @@ body.drawerOpen{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 #delReq .backBtn{width:100%;margin:0 0 12px;padding:11px;border-radius:12px;font-family:inherit;font-size:14px;background:#2c2539;border:2px solid #6c4fa8;color:#cfc4f0}
 .selList .cabHead{grid-column:1/-1;position:sticky;top:0;padding:7px 10px;font-size:13px;font-weight:700;color:#cfc4f0;background:#241f2e;border-bottom:1px solid #5b4a85;z-index:1}
 .day .selList .cabHead{background:#fffdf7;color:#7a6520;border-bottom-color:#e0cf9a}
-#list .monthHead{margin:14px 0 8px;padding:8px 12px;border-radius:12px;background:linear-gradient(135deg,#4a3a7a,#2a2040);border:2px solid #8b6cc4;color:#fff;font-size:15px;text-align:center}
+#list .monthHead{margin:14px 0 8px;padding:8px 12px;border-radius:12px;background:linear-gradient(135deg,#4a3a7a,#2a2040);border:2px solid #8b6cc4;color:#fff;font-size:15px;text-align:center;display:flex;align-items:center;justify-content:center;gap:9px}
+#list .monthHead .monthMark{width:22px;height:22px;margin:0;flex:none;accent-color:#9cc7ff}
 .day #list .monthHead{background:#fffdf7;border-color:#c9a227;color:#5a4a1a}
 #table .moreBtn{width:100%;margin:10px 0;padding:13px;border-radius:14px;font-family:inherit;font-size:15px;background:linear-gradient(135deg,#4a3a7a,#2a2040);border:2px solid #8b6cc4;color:#fff}
 .fadeOut{opacity:0!important;transform:translateY(6px);transition:opacity .2s ease,transform .2s ease}
@@ -896,6 +897,17 @@ function sel2Show(on){
 }
 function sel2Sync(){
   try{SEL.ids=new Set(sel2Checked().map(a=>String(a.dataset.id)))}catch(e){}
+  try{
+    document.querySelectorAll('#list .monthHead').forEach(function(h){
+      const mb=h.querySelector('.monthMark');if(!mb)return;
+      let n=h.nextElementSibling,all=true,any=false,some=false;
+      while(n&&!n.classList.contains('monthHead')){
+        if(n.tagName==='ARTICLE'){const m=n.querySelector('.mark');if(m){any=true;if(m.checked)some=true;else all=false}}
+        n=n.nextElementSibling;
+      }
+      mb.checked=any&&all;mb.indeterminate=any&&some&&!all;
+    });
+  }catch(e){}
   const n=sel2Checked().length,total=sel2Cards().length;
   const all=$('selAllBox');
   if(all){all.checked=n>0&&n===total;all.indeterminate=n>0&&n<total}
@@ -1053,7 +1065,13 @@ function render(animate){
     let lastKey=null;
     sorted.slice(0,shownMain).forEach(c=>{
       const k=monthKey(c);
-      if(k!==lastKey){lastKey=k;const h=el('h3',monthLabel(k)+' ('+counts[k]+')');h.className='monthHead';$('list').append(h)}
+      if(k!==lastKey){lastKey=k;const h=el('h3',monthLabel(k)+' ('+counts[k]+')');h.className='monthHead';
+        const mb=el('input');mb.type='checkbox';mb.className='monthMark';mb.setAttribute('aria-label','تحديد كل شهر '+monthLabel(k));
+        mb.onchange=()=>{const on=mb.checked;let n=h.nextElementSibling;
+          while(n&&!n.classList.contains('monthHead')){if(n.tagName==='ARTICLE'){const m=n.querySelector('.mark');if(m)m.checked=on}n=n.nextElementSibling}
+          sel2Sync();};
+        h.prepend(mb);
+        $('list').append(h)}
       $('list').append(buildCard(c));
     });
     if(sorted.length>shownMain){
@@ -1069,7 +1087,8 @@ function render(animate){
   let cloudRows=[];
   if(q){
     ensureSheet();
-    cloudRows=sortNewestFirst(cloudIndex().filter(x=>x.s.indexOf(arNorm(q))>-1).map(x=>x.c));
+    const __ownIds=new Set((data||[]).map(x=>String(x.id)));
+    cloudRows=sortNewestFirst(cloudIndex().filter(x=>x.s.indexOf(arNorm(q))>-1&&!__ownIds.has(String(x.c.id))).map(x=>x.c));
     if(cloudRows.length){
       const h=el('h3',(navigator.onLine?'من قاعدة البيانات (':'من النسخة المحفوظة على الموبايل (')+cloudRows.length+')');
       h.className='cloudHead';
@@ -1122,8 +1141,13 @@ function cloudCard(c){
   row.className='actions two wide';copy.className='copy';add.className='add';
   copy.onclick=()=>copyText(text,'تم النسخ');
   add.onclick=()=>{
-    if(data.some(x=>x.id===c.id))return toast('العميل ده موجود عندك بالفعل');
-    if(store([...data,c])){render();toast('اتضاف للليستة المحلية')}
+    try{
+      const __id=String(c.id==null?'':c.id);
+      if(data.some(x=>String(x.id)===__id))return toast('العميل ده موجود عندك بالفعل');
+      const rec=Object.assign({},c,{own:1});
+      if(store([...data,rec])){render(false);toast('اتضاف للصفحة الرئيسية ✓')}
+      else toast('مش قادر أضيف — المحفوظات مش مقروءة');
+    }catch(e){toast('مش قادر أضيف')}
   };
   row.append(add,copy);a.append(row);
   return a;
@@ -1417,11 +1441,15 @@ form.onsubmit=e=>{
   c.date=editing?editing.date:new Date().toLocaleDateString('en-GB');
   c.mark=editing?editing.mark:false;
   c.own=editing?(editing.own||0):1;
-  const next=editing?data.map(x=>x===editing?c:x):[...data,c];
-  const msg=editing?'تم حفظ التعديل':'تم حفظ العميل';
+  const __id=String(c.id);
+  const __inData=data.some(x=>String(x.id)===__id);
+  const next=editing?(__inData?data.map(x=>String(x.id)===__id?c:x):[...data.filter(x=>String(x.id)!==__id),c]):[...data,c];
   if(store(next)){
     if(window.__noteNewId)window.__noteNewId(c.id);
-    clearDraft();form.reset();render();chime();
+    try{if(Array.isArray(cloud)){cloud=cloud.map(x=>String(x.id)===__id?Object.assign({},x,c):x);sheetCache=cloud;if(typeof saveCloud==='function')saveCloud(cloud);if(typeof pushPublic==='function')pushPublic(cloud)}}catch(e){}
+    clearDraft();form.reset();render();
+    try{if($('admin')&&!$('admin').hidden&&typeof window.__draw==='function')window.__draw()}catch(e){}
+    chime();
   }
 };
 form.onreset=()=>{editing=null;const M=$('combM'),N=$('combOn');if(M)M.value='';if(N)N.value='';$('submit').textContent='حفظ';clearDraft()};
@@ -1826,7 +1854,9 @@ async function readXlsxRows(file){
         const res=await api({action:'save',customer:cust});
         if(res&&res.ok){
           cloud=(cloud||[]).map(x=>String(x.id)===String(cust.id)?cust:x);
-          sheetCache=cloud;saveCloud(cloud);pushPublic(cloud);draw(false);
+          sheetCache=cloud;saveCloud(cloud);pushPublic(cloud);
+          try{const __i=data.findIndex(x=>String(x.id)===String(cust.id));if(__i>=0){data[__i]=Object.assign({},data[__i],cust);try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}}}catch(e){}
+          draw(false);try{render(false)}catch(e){}
           wrap.remove();toast('اتعدل ✓');
         }else{
           toast('مش قادر أحفظ: '+((res&&res.error)||'خطأ'));
