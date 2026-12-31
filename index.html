@@ -2,13 +2,13 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<!--APPVER:2027-01-01 00:50--><!--BUILD:193-->
+<!--APPVER:2027-01-01 01:10--><!--BUILD:194-->
 <script>
 try{var __p=setInterval(function(){},999);clearInterval(__p);window.__tmBase=__p;for(var __k=1;__k<__p;__k++){try{clearInterval(__k)}catch(e){}try{clearTimeout(__k)}catch(e){}}}catch(e){}
 window.onerror=function(m,src,l,c){try{if(typeof toast==='function')toast('خطأ (سطر '+l+'): '+(m||''))}catch(e){}return false};
 window.addEventListener('unhandledrejection',function(ev){try{var __m=String((ev.reason&&ev.reason.message)||'');if(/fetch|network|offline|abort|timeout|load failed/i.test(__m))return;if(typeof toast==='function')toast('خطأ: '+__m)}catch(e){}});
-window.__MY='2027-01-01 00:50';
-window.__BUILD=193;window.__VER=String(window.__BUILD).split('').join('.');
+window.__MY='2027-01-01 01:10';
+window.__BUILD=194;window.__VER=String(window.__BUILD).split('').join('.');
 (function(){
   // النسخة المدمجة القديمة (53) بتعتبر أي نسخة «pending» بايزة وترجّع الأصلية.
   // بننضّف العلامتين دول بعد ما الصفحة تشتغل، عشان مايحصلش رجوع لوحده.
@@ -3385,11 +3385,21 @@ setTimeout(function(){
     var orig=f.onsubmit;
     f.onsubmit=function(e){
       try{
-        if(typeof editing!=='undefined'&&!editing){
+        var sbx=document.getElementById('submit');
+        var editMode=!!(sbx&&String(sbx.textContent||'').indexOf('التعديل')>-1);
+        try{if(typeof editing!=='undefined'&&editing)editMode=true}catch(_){}
+        if(!editMode){
           var n=normL(document.getElementById('land').value);
           if(n&&n!=='0'){
             var ex=(data||[]).find(function(c){return c.own&&normL(c.land)===n});
             if(ex){
+              var nmNew=String(document.getElementById('name').value||'').replace(/\s+/g,' ').trim();
+              var nmOld=String(ex.name||'').replace(/\s+/g,' ').trim();
+              if(nmNew&&nmOld&&nmNew===nmOld){
+                /* نفس الاسم ونفس الرقم = نفس العميل: نعدّل القديم بدل ما نعمل نسخة */
+                try{editing=ex}catch(_){}
+                return orig.apply(this,arguments);
+              }
               var save=confirm('الرقم الأرضي ده محفوظ قبل كده للعميل: '+ex.name+'\n\nتحب تحفظه كعميل جديد؟\nاضغط إلغاء عشان أفتح لك العميل القديم وتعدّله.');
               if(!save){
                 if(e&&e.preventDefault)e.preventDefault();
