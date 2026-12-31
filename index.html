@@ -2,13 +2,13 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<!--APPVER:2027-01-01 02:05--><!--BUILD:197-->
+<!--APPVER:2027-01-01 02:40--><!--BUILD:199-->
 <script>
 try{var __p=setInterval(function(){},999);clearInterval(__p);window.__tmBase=__p;for(var __k=1;__k<__p;__k++){try{clearInterval(__k)}catch(e){}try{clearTimeout(__k)}catch(e){}}}catch(e){}
 window.onerror=function(m,src,l,c){try{if(typeof toast==='function')toast('خطأ (سطر '+l+'): '+(m||''))}catch(e){}return false};
 window.addEventListener('unhandledrejection',function(ev){try{var __m=String((ev.reason&&ev.reason.message)||'');if(/fetch|network|offline|abort|timeout|load failed/i.test(__m))return;if(typeof toast==='function')toast('خطأ: '+__m)}catch(e){}});
-window.__MY='2027-01-01 02:05';
-window.__BUILD=197;window.__VER=String(window.__BUILD).split('').join('.');
+window.__MY='2027-01-01 02:40';
+window.__BUILD=199;window.__VER=String(window.__BUILD).split('').join('.');
 (function(){
   // النسخة المدمجة القديمة (53) بتعتبر أي نسخة «pending» بايزة وترجّع الأصلية.
   // بننضّف العلامتين دول بعد ما الصفحة تشتغل، عشان مايحصلش رجوع لوحده.
@@ -2092,8 +2092,9 @@ async function readXlsxRows(file){
     a.querySelector('.cell').prepend(mkLab);
 
     const p=c.port?comb(c.port,c.brand).match(/مشط (\d+) على (\d+)/):null;
-    const port=cellOf('بورت',c.port?c.port+' ('+(c.brand||'')+')':'');
-    [['مشط',p&&p[1]],['على',p&&p[2]]].forEach(([l,v])=>{const d=el('div');d.append(el('b',l+': '),el('bdi',v||''));port.append(d)});
+    const port=el('div');port.className='cell portCell';
+    const pMini=(l,v)=>{const d=el('div');d.className='pMini';d.append(el('small',l),el('bdi',(v===null||v===undefined||v==='')?'-':String(v)));return d};
+    port.append(pMini('بورت',(c.port?c.port:'')),pMini('مشط',p&&p[1]),pMini('على',p&&p[2]));
     a.append(cellOf('كابينة',c.cab),cellOf('بوكس',c.box),cellOf('دخل',c.inn),cellOf('ترمينال',c.term),port,cellOf('التاريخ',c.date,'date'),cellOf('ملاحظات',c.notes,'wide'));
     const text=[...a.querySelectorAll('.cell')].map(d=>{
       const k=d.cloneNode(true);k.querySelectorAll('.call').forEach(x=>x.remove());
@@ -2352,7 +2353,7 @@ async function readXlsxRows(file){
     return true;
   };
   let switching=false;
-  const show=admin=>{
+  let show=admin=>{
     try{data.forEach(c=>{c.mark=false});document.querySelectorAll('#list article .mark,#table article .mark').forEach(m=>{m.checked=false})}catch(e){}
     try{localStorage.setItem('inAdmin',admin?'1':'0')}catch(e){}
     if(switching)return;
@@ -2369,6 +2370,22 @@ async function readXlsxRows(file){
       switching=false;
     },120);
   };
+  /* زرار الرجوع في التليفون وهو جوه قاعدة الأدمن: يرجع للصفحة الرئيسية */
+  const __showOrig=show;
+  let __adminPushed=false;
+  show=admin=>{
+    if(admin){
+      try{if(!__adminPushed){history.pushState({adminPage:1},'');__adminPushed=true}}catch(e){}
+      __showOrig(true);
+    }else{
+      if(__adminPushed){__adminPushed=false;try{history.back();return}catch(e){}}
+      __showOrig(false);
+    }
+  };
+  window.addEventListener('popstate',function(){
+    if(__adminPushed){__adminPushed=false;try{__showOrig(false)}catch(e){}}
+  });
+  try{window.__show=show}catch(e){}
   window.__startMainEdit=function(c){
     try{show(false)}catch(e){}
     setTimeout(function(){
