@@ -2,13 +2,13 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<!--APPVER:2027-01-01 05:20--><!--BUILD:207-->
+<!--APPVER:2027-01-01 05:45--><!--BUILD:208-->
 <script>
 try{var __p=setInterval(function(){},999);clearInterval(__p);window.__tmBase=__p;for(var __k=1;__k<__p;__k++){try{clearInterval(__k)}catch(e){}try{clearTimeout(__k)}catch(e){}}}catch(e){}
 window.onerror=function(m,src,l,c){try{if(typeof toast==='function')toast('خطأ (سطر '+l+'): '+(m||''))}catch(e){}return false};
 window.addEventListener('unhandledrejection',function(ev){try{var __m=String((ev.reason&&ev.reason.message)||'');if(/fetch|network|offline|abort|timeout|load failed/i.test(__m))return;if(typeof toast==='function')toast('خطأ: '+__m)}catch(e){}});
-window.__MY='2027-01-01 05:20';
-window.__BUILD=207;window.__VER=String(window.__BUILD).split('').join('.');
+window.__MY='2027-01-01 05:45';
+window.__BUILD=208;window.__VER=String(window.__BUILD).split('').join('.');
 (function(){
   // النسخة المدمجة القديمة (53) بتعتبر أي نسخة «pending» بايزة وترجّع الأصلية.
   // بننضّف العلامتين دول بعد ما الصفحة تشتغل، عشان مايحصلش رجوع لوحده.
@@ -1839,6 +1839,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
 <button type="button" id="cloud">☁️ تحميل بيانات الفريق من جوجل</button>
 <button type="button" id="rndCust">🧪 إضافة عميل تجريبي (اختبار الإشعار)</button>
 <button type="button" id="otaNow">🔄 تحديث من جيت هوب</button>
+<button type="button" id="pushDiag">🔔 فحص الإشعارات</button>
 <button type="button" id="newAlert">🔔 تنبيه العملاء الجدد: مقفول</button>
 <button type="button" id="renum">🔢 ترقيم الكل من 1</button>
 <button type="button" id="delReqOpen">🗑 طلب حذف (0)</button>
@@ -2275,6 +2276,7 @@ async function readXlsxRows(file){
     toast('التنبيه شغال '+st+' — بيفحص كل 15 ثانية');
     naPoll();
   };
+  if($('pushDiag'))$('pushDiag').onclick=function(){try{window.__pushDiag()}catch(e){toast('فحص فشل')}};
   if($('otaNow'))$('otaNow').onclick=function(){
     if(window.__OTA&&window.__OTA.check)window.__OTA.check(true);
     else toast('التحديث الذاتي مش متاح');
@@ -2307,6 +2309,17 @@ async function readXlsxRows(file){
       if(!cloud)cloud=[];
       cloud.push(Object.assign({},c,{id:nid}));
       if(!$('admin').hidden)draw(false);
+      var __pr='';
+      try{
+        var __F=window.FreeApp;
+        if(__F&&typeof __F.notifyUser==='function'){
+          var __pp=__F.notifyUser('admin',{title:'اختبار إشعار',body:'عميل تجربة — لو وصلتك دي يبقى الإشعار شغال'});
+          if(__pp&&__pp.then){__pp.then(function(){toast('اتضاف ✓ — اتبعت إشعار اختبار')}).catch(function(e){toast('اتضاف ✓ — الإشعار فشل: '+(e&&e.message||''))})}
+          else toast('اتضاف ✓ — اتبعت إشعار اختبار');
+        }else{
+          toast('اتضاف ✓ — الإشعار مش متاح في النسخة دي (دوس فحص الإشعارات)');
+        }
+      }catch(e){toast('اتضاف ✓ — الإشعار فشل')}
       toast('اتضاف على جوجل — الإشعار المفروض ييجي دلوقتي');
       setTimeout(function(){try{naPoll()}catch(e){}},1200);
       setTimeout(function(){try{naPoll()}catch(e){}},6000);
@@ -2318,10 +2331,42 @@ async function readXlsxRows(file){
     try{
       var F=window.FreeApp;
       if(!F||!F.push||typeof F.push.login!=='function')return;
-      if(ROLE!=='admin')return;
-      try{F.push.login('admin').catch(function(){})}catch(e){}
+      var who=(ROLE==='admin')?'admin':'viewer';
+      try{F.push.login(who).catch(function(){})}catch(e){}
     }catch(e){}
   };
+
+  window.__pushDiag=function(){
+    var F=window.FreeApp;
+    var lines=[];
+    function add(k,v){lines.push(k+': '+v)}
+    add('FreeApp',F?'موجود':'مش موجود');
+    add('notifyUser',(F&&typeof F.notifyUser==='function')?'متاح':'مش متاح');
+    add('push.login',(F&&F.push&&typeof F.push.login==='function')?'متاح':'مش متاح');
+    add('push.inbox',(F&&F.push&&typeof F.push.inbox==='function')?'متاح':'مش متاح');
+    add('push.on',(F&&F.push&&typeof F.push.on==='function')?'متاح':'مش متاح');
+    add('الدور',(typeof ROLE!=='undefined'&&ROLE)?ROLE:'فاضي');
+    add('النت',navigator.onLine?'شغال':'مقطوع');
+    function show(){
+      var old=document.getElementById('diagBox');if(old)old.remove();
+      var w=document.createElement('div');w.id='diagBox';
+      w.style.cssText='position:fixed;inset:0;z-index:950;background:#000c;display:flex;align-items:center;justify-content:center;padding:16px';
+      var b=document.createElement('div');
+      b.style.cssText='background:#241f2e;border:2px solid #8b6cc4;border-radius:16px;padding:14px;max-width:420px;width:100%;color:#efe9ff;font-family:inherit;direction:rtl';
+      var t=document.createElement('div');t.textContent=lines.join('\n');t.style.cssText='white-space:pre-wrap;font-size:14px;line-height:1.7;max-height:60vh;overflow:auto';
+      var x=document.createElement('button');x.type='button';x.textContent='تم';x.style.cssText='margin-top:12px;width:100%;padding:12px;border-radius:12px;border:2px solid #8b6cc4;background:#3a2a63;color:#fff;font-family:inherit;font-size:16px';
+      x.onclick=function(){w.remove()};
+      b.append(t,x);w.append(b);document.body.append(w);
+    }
+    try{
+      if(F&&F.push&&typeof F.push.login==='function'){
+        var p=F.push.login((typeof ROLE!=='undefined'&&ROLE==='admin')?'admin':'viewer');
+        if(p&&p.then){p.then(function(r){add('نتيجة التسجيل','تم'+(r?(' '+JSON.stringify(r)):''));show()}).catch(function(e){add('نتيجة التسجيل','فشل — '+(e&&e.message||''));show()})}
+        else{add('نتيجة التسجيل','تم');show()}
+      }else{add('نتيجة التسجيل','مش متاح');show()}
+    }catch(e){add('نتيجة التسجيل','فشل — '+(e&&e.message||''));show()}
+  };
+
   window.__pushNewCustomer=function(c){
     try{
       if(!c||ROLE==='admin')return;
