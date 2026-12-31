@@ -2,13 +2,13 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<!--APPVER:2027-01-01 05:45--><!--BUILD:208-->
+<!--APPVER:2027-01-01 06:05--><!--BUILD:209-->
 <script>
 try{var __p=setInterval(function(){},999);clearInterval(__p);window.__tmBase=__p;for(var __k=1;__k<__p;__k++){try{clearInterval(__k)}catch(e){}try{clearTimeout(__k)}catch(e){}}}catch(e){}
 window.onerror=function(m,src,l,c){try{if(typeof toast==='function')toast('خطأ (سطر '+l+'): '+(m||''))}catch(e){}return false};
 window.addEventListener('unhandledrejection',function(ev){try{var __m=String((ev.reason&&ev.reason.message)||'');if(/fetch|network|offline|abort|timeout|load failed/i.test(__m))return;if(typeof toast==='function')toast('خطأ: '+__m)}catch(e){}});
-window.__MY='2027-01-01 05:45';
-window.__BUILD=208;window.__VER=String(window.__BUILD).split('').join('.');
+window.__MY='2027-01-01 06:05';
+window.__BUILD=209;window.__VER=String(window.__BUILD).split('').join('.');
 (function(){
   // النسخة المدمجة القديمة (53) بتعتبر أي نسخة «pending» بايزة وترجّع الأصلية.
   // بننضّف العلامتين دول بعد ما الصفحة تشتغل، عشان مايحصلش رجوع لوحده.
@@ -2345,6 +2345,9 @@ async function readXlsxRows(file){
     add('push.login',(F&&F.push&&typeof F.push.login==='function')?'متاح':'مش متاح');
     add('push.inbox',(F&&F.push&&typeof F.push.inbox==='function')?'متاح':'مش متاح');
     add('push.on',(F&&F.push&&typeof F.push.on==='function')?'متاح':'مش متاح');
+    add('notify (محلي)',(F&&typeof F.notify==='function')?'متاح':'مش متاح');
+    add('scheduleNotification',(F&&typeof F.scheduleNotification==='function')?'متاح':'مش متاح');
+    add('إذن الإشعارات',(typeof Notification!=='undefined'&&Notification.permission)?Notification.permission:'غير معروف');
     add('الدور',(typeof ROLE!=='undefined'&&ROLE)?ROLE:'فاضي');
     add('النت',navigator.onLine?'شغال':'مقطوع');
     function show(){
@@ -2354,9 +2357,16 @@ async function readXlsxRows(file){
       var b=document.createElement('div');
       b.style.cssText='background:#241f2e;border:2px solid #8b6cc4;border-radius:16px;padding:14px;max-width:420px;width:100%;color:#efe9ff;font-family:inherit;direction:rtl';
       var t=document.createElement('div');t.textContent=lines.join('\n');t.style.cssText='white-space:pre-wrap;font-size:14px;line-height:1.7;max-height:60vh;overflow:auto';
+      var tb=document.createElement('button');tb.type='button';tb.textContent='🔔 ابعت إشعار تجريبي';
+      tb.style.cssText='margin-top:12px;width:100%;padding:12px;border-radius:12px;border:2px solid #a98bff;background:linear-gradient(135deg,#6b4fa8,#3a2a63);color:#fff;font-family:inherit;font-size:16px';
+      tb.onclick=function(){
+        var ok=false;
+        try{ok=nativeNotify('اختبار إشعار','لو وصلتك الرسالة دي يبقى الإشعار المحلي شغال ✓')}catch(e){ok=false}
+        tb.textContent=ok?'اتبعت ✓ — اقفل وشوف':'مش متاح ✗';
+      };
       var x=document.createElement('button');x.type='button';x.textContent='تم';x.style.cssText='margin-top:12px;width:100%;padding:12px;border-radius:12px;border:2px solid #8b6cc4;background:#3a2a63;color:#fff;font-family:inherit;font-size:16px';
       x.onclick=function(){w.remove()};
-      b.append(t,x);w.append(b);document.body.append(w);
+      b.append(t,tb,x);w.append(b);document.body.append(w);
     }
     try{
       if(F&&F.push&&typeof F.push.login==='function'){
