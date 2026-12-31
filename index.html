@@ -2,13 +2,13 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<!--APPVER:2027-01-01 00:20--><!--BUILD:191-->
+<!--APPVER:2027-01-01 00:50--><!--BUILD:193-->
 <script>
 try{var __p=setInterval(function(){},999);clearInterval(__p);window.__tmBase=__p;for(var __k=1;__k<__p;__k++){try{clearInterval(__k)}catch(e){}try{clearTimeout(__k)}catch(e){}}}catch(e){}
 window.onerror=function(m,src,l,c){try{if(typeof toast==='function')toast('خطأ (سطر '+l+'): '+(m||''))}catch(e){}return false};
 window.addEventListener('unhandledrejection',function(ev){try{var __m=String((ev.reason&&ev.reason.message)||'');if(/fetch|network|offline|abort|timeout|load failed/i.test(__m))return;if(typeof toast==='function')toast('خطأ: '+__m)}catch(e){}});
-window.__MY='2027-01-01 00:20';
-window.__BUILD=191;window.__VER=String(window.__BUILD).split('').join('.');
+window.__MY='2027-01-01 00:50';
+window.__BUILD=193;window.__VER=String(window.__BUILD).split('').join('.');
 (function(){
   // النسخة المدمجة القديمة (53) بتعتبر أي نسخة «pending» بايزة وترجّع الأصلية.
   // بننضّف العلامتين دول بعد ما الصفحة تشتغل، عشان مايحصلش رجوع لوحده.
@@ -168,8 +168,11 @@ html.day{background:linear-gradient(#fff,#fbf3dc) fixed}
 textarea{width:100%;font:inherit;color:#fff;background:#141117;border:2px solid #8b6cc4;border-radius:14px;padding:9px 12px;resize:none}
 #notes{height:36px;min-height:36px;max-height:36px;padding:5px 10px;font-size:14px;line-height:1.3;resize:none;overflow:auto}
 #pasteTxt{height:42px;min-height:42px;max-height:42px;resize:none;overflow:auto}
-article{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#2a2438;border:2px solid #7f5fd0;padding:10px 11px;border-radius:16px;margin-bottom:14px;box-shadow:0 26px 52px #000000f5,0 10px 22px #000000b3,0 2px 4px #000000cc,inset 0 1px 0 #ffffff26}
+article{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#2a2438;border:2px solid #7f5fd0;padding:10px 11px;border-radius:16px;margin-bottom:24px;box-shadow:0 26px 52px #000000f5,0 10px 22px #000000b3,0 2px 4px #000000cc,inset 0 1px 0 #ffffff26}
 .day article{background:#fffdf7;box-shadow:0 24px 46px #b8914aa8,0 10px 20px #b8914a80,0 3px 6px #b8914a5c,inset 0 1px 0 #ffffff}
+article::after{content:'';position:absolute;left:26px;right:26px;bottom:-12px;height:2px;border-radius:3px;background:linear-gradient(90deg,transparent,#7f5fd0 8%,#d6c2ff 50%,#7f5fd0 92%,transparent);box-shadow:0 2px 6px #000000b3,0 4px 14px #9d7be0a6,0 0 10px #b79dff80;pointer-events:none}
+.day article::after{background:linear-gradient(90deg,transparent,#c9a227 8%,#f7e6ad 50%,#c9a227 92%,transparent);box-shadow:0 2px 6px #b8914a80,0 4px 14px #c9a22766,0 0 10px #e0c36888}
+
 .wide{grid-column:1/-1}
 article .cell.phone{padding:6px 7px}
 article .cell.phone>b{display:block;font-size:12px;opacity:.8;margin-bottom:2px;white-space:nowrap}
@@ -206,7 +209,7 @@ a[href^="tel:"]{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:no
 [hidden]{display:none!important}
 #admin{max-width:900px;margin:auto}
 #adminQ{width:100%}
-#table{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
+#table{display:grid;gap:26px;grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
 #table article{margin-bottom:0}
 #table .actions.two{grid-template-columns:1fr 1fr}
 #nab{position:fixed;top:0;left:8px;right:8px;z-index:200;background:linear-gradient(135deg,#5c2d91,#2a1a45);border:2px solid #8b6cc4;border-radius:14px;padding:10px 14px;box-shadow:0 10px 28px #000a;transform:translateY(-140%);transition:transform .35s cubic-bezier(.22,.61,.36,1);margin-top:calc(env(safe-area-inset-top,0px) + 6px)}
