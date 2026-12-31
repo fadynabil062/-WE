@@ -2,13 +2,13 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<!--APPVER:2026-12-31 21:15--><!--BUILD:178-->
+<!--APPVER:2026-12-31 22:00--><!--BUILD:183-->
 <script>
 try{var __p=setInterval(function(){},999);clearInterval(__p);window.__tmBase=__p;for(var __k=1;__k<__p;__k++){try{clearInterval(__k)}catch(e){}try{clearTimeout(__k)}catch(e){}}}catch(e){}
 window.onerror=function(m,src,l,c){try{if(typeof toast==='function')toast('خطأ (سطر '+l+'): '+(m||''))}catch(e){}return false};
 window.addEventListener('unhandledrejection',function(ev){try{var __m=String((ev.reason&&ev.reason.message)||'');if(/fetch|network|offline|abort|timeout|load failed/i.test(__m))return;if(typeof toast==='function')toast('خطأ: '+__m)}catch(e){}});
-window.__MY='2026-12-31 21:15';
-window.__BUILD=178;window.__VER=String(window.__BUILD).split('').join('.');
+window.__MY='2026-12-31 22:00';
+window.__BUILD=183;window.__VER=String(window.__BUILD).split('').join('.');
 (function(){
   // النسخة المدمجة القديمة (53) بتعتبر أي نسخة «pending» بايزة وترجّع الأصلية.
   // بننضّف العلامتين دول بعد ما الصفحة تشتغل، عشان مايحصلش رجوع لوحده.
@@ -170,8 +170,18 @@ textarea{width:100%;font:inherit;color:#fff;background:#141117;border:2px solid 
 #pasteTxt{height:42px;min-height:42px;max-height:42px;resize:none;overflow:auto}
 article{display:grid;grid-template-columns:1fr 1fr;gap:6px;border:1px solid #999;padding:8px}
 .wide{grid-column:1/-1}
+article .cell.phone{padding:6px 7px}
+article .cell.phone>b{display:block;font-size:12px;opacity:.8;margin-bottom:2px;white-space:nowrap}
+article .cell.phone .numcopy{font-size:14px;white-space:nowrap}
+article .cell.phone .phoneLine{display:block;white-space:nowrap}
+article .cell.phone .call{font-size:12px;padding:2px 6px}
 .cell{min-width:0;background:#141117;border:2px solid #8b6cc4;border-radius:12px;padding:7px 9px;white-space:pre-wrap;overflow-wrap:anywhere}
 .cell b{color:#b9a0e0}
+.portCell{display:grid;grid-template-columns:1fr 1fr 1fr;gap:3px;padding:5px 6px;align-items:center}
+.portCell .pMini{display:flex;flex-direction:column;align-items:center;gap:0;min-width:0}
+.portCell .pMini small{font-size:10px;opacity:.7;line-height:1.1;white-space:nowrap}
+.portCell .pMini bdi{font-size:13px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.portCell .pBrand{font-size:9.5px;opacity:.6;line-height:1.1}
 .markWrap{display:inline-flex;align-items:center;justify-content:center;padding:9px;margin:0 0 0 4px;border-radius:11px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .markWrap .mark{width:26px;height:26px;margin:0}
 .mark{appearance:none;-webkit-appearance:none;width:24px;height:24px;padding:0;margin:0 0 0 8px;border-radius:7px;border:2px solid #6b5a9c;background:#141117;vertical-align:middle;position:relative;flex:none;display:inline-block}
@@ -183,6 +193,8 @@ html.day .mark:checked{background:#1e9e4a;border-color:#1e9e4a}
 .phone.multi{flex-direction:column;align-items:stretch}
 .phoneLine{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:5px}
 article a.call,.day article a.call{flex:none;background:#1e7e3a;color:#fff;text-decoration:none;border-radius:20px;padding:3px 18px}
+a.call{flex:none;width:28px;height:28px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:50%}
+a.call svg{width:15px;height:15px;display:block}
 .actions{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 button.copy,.day button.copy{background:#5c2d91;color:#fff;border-color:#5c2d91}
 .day textarea,.day .cell{background:#fff;color:#3b2f0b;border-color:#c9a227}
@@ -852,7 +864,8 @@ function store(next){
 }
 function el(tag,text){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n}
 function numButton(n){const b=el('button',n);b.type='button';b.className='numcopy';b.onclick=()=>copyText(n,'تم نسخ الرقم');return b}
-function callLink(n){const a=el('a','📞 اتصال');a.href='tel:'+n;a.className='call';return a}
+const PHONE_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.3 1.8.6 2.6a2 2 0 0 1-.5 2.1L8 9.6a16 16 0 0 0 6 6l1.2-1.2a2 2 0 0 1 2.1-.5c.8.3 1.7.5 2.6.6a2 2 0 0 1 1.7 2z"/></svg>';
+function callLink(n){const a=el('a');a.innerHTML=PHONE_SVG;a.href='tel:'+n;a.className='call';a.title='اتصال';a.setAttribute('aria-label','اتصال');return a}
 function splitPhones(v,size){
   const s=String(v==null?'':v).replace(/[\u0660-\u0669\u06F0-\u06F9]/g,d=>String.fromCharCode(d.charCodeAt(0)&15)).trim();
   if(!s)return [];
@@ -864,6 +877,7 @@ function splitPhones(v,size){
   if(d.length>size&&d.length%size===0){const out=[];for(let i=0;i<d.length;i+=size)out.push(d.slice(i,i+size));return out}
   return [d];
 }
+function pcHalf(label,num,size){const d=phoneCellEl(label,num,size);d.classList.remove('wide');return d}
 function phoneCellEl(label,num,size){
   const d=el('div');d.className='cell wide phone';
   const nums=splitPhones(num,size);
@@ -1128,12 +1142,14 @@ function render(animate){
     };
     const mark=el('input');mark.type='checkbox';mark.className='mark';mark.checked=SEL.mode?SEL.ids.has(String(c.id)):!!c.mark;mark.setAttribute('aria-label','تحديد العميل');
     mark.onchange=()=>{c.mark=mark.checked;sel2Sync()};
-    const name=cell('الاسم',c.name,'wide');name.prepend(mark);
-    a.append(name,cell('العنوان',c.address,'wide'));
-    [['الرقم الأرضي',c.land,8],['موبايل',c.mobile,11]].forEach(([label,num,size])=>a.append(phoneCellEl(label,num,size)));
+    const name=cell('الاسم',c.name);name.prepend(mark);
+    a.append(name,pcHalf('الأرضي',c.land,8));
+    a.append(cell('العنوان',c.address),pcHalf('موبايل',c.mobile,11));
+
     const p=c.port?comb(c.port,c.brand).match(/مشط (\d+) على (\d+)/):null;
-    const port=cell('بورت',c.port?c.port+' ('+c.brand+')':'');
-    [['مشط',p&&p[1]],['على',p&&p[2]]].forEach(([l,v])=>{const d=el('div');d.append(el('b',l+': '),el('bdi',v||''));port.append(d)});
+    const port=el('div');port.className='cell portCell';
+    const pMini=(l,v)=>{const d=el('div');d.className='pMini';d.append(el('small',l),el('bdi',(v===null||v===undefined||v==='')?'-':String(v)));return d};
+    port.append(pMini('بورت',(c.port?c.port:'')),pMini('مشط',p&&p[1]),pMini('على',p&&p[2]));
     a.append(cell('كابينة',c.cab),cell('بوكس',c.box),cell('دخل',c.inn),cell('ترمينال',c.term),port,cell('التاريخ',c.date,'date'),cell('ملاحظات',c.notes,'wide'));
     if(outbox.some(x=>x.customer&&x.customer.id===c.id)){const b=el('span','⏳ مش مرفوع على جوجل لسه');b.className='cardSync';a.append(b)}
     const edit=el('button','تعديل'), copy=el('button','نسخ'), del=el('button','حذف'), row=el('div');
@@ -2041,12 +2057,13 @@ async function readXlsxRows(file){
     const mk=el('input');mk.type='checkbox';mk.className='mark cardMark';mk.setAttribute('aria-label','تحديد السجل');
     mk.checked=SEL.ids.has(String(c.id));
     mk.onchange=()=>{sel2Sync()};
-    a.append(cellOf('الاسم',c.name,'wide'),cellOf('العنوان',c.address,'wide'));
+    a.append(cellOf('الاسم',c.name),pcHalf('الأرضي',c.land,8));
+    a.append(cellOf('العنوان',c.address),pcHalf('موبايل',c.mobile,11));
     const mkLab=document.createElement('label');
     mkLab.className='markWrap';
     mkLab.append(mk);
     a.querySelector('.cell').prepend(mkLab);
-    [['الرقم الأرضي',c.land,8],['موبايل',c.mobile,11]].forEach(([label,num,size])=>a.append(phoneCellEl(label,num,size)));
+
     const p=c.port?comb(c.port,c.brand).match(/مشط (\d+) على (\d+)/):null;
     const port=cellOf('بورت',c.port?c.port+' ('+(c.brand||'')+')':'');
     [['مشط',p&&p[1]],['على',p&&p[2]]].forEach(([l,v])=>{const d=el('div');d.append(el('b',l+': '),el('bdi',v||''));port.append(d)});
