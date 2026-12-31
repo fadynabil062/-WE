@@ -2,13 +2,13 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<!--APPVER:2026-12-31 12:00--><!--BUILD:155-->
+<!--APPVER:2026-12-31 12:00--><!--BUILD:167-->
 <script>
 try{var __p=setInterval(function(){},999);clearInterval(__p);window.__tmBase=__p;for(var __k=1;__k<__p;__k++){try{clearInterval(__k)}catch(e){}try{clearTimeout(__k)}catch(e){}}}catch(e){}
 window.onerror=function(m,src,l,c){try{if(typeof toast==='function')toast('خطأ (سطر '+l+'): '+(m||''))}catch(e){}return false};
 window.addEventListener('unhandledrejection',function(ev){try{var __m=String((ev.reason&&ev.reason.message)||'');if(/fetch|network|offline|abort|timeout|load failed/i.test(__m))return;if(typeof toast==='function')toast('خطأ: '+__m)}catch(e){}});
 window.__MY='2026-12-31 12:00';
-window.__BUILD=155;window.__VER=String(window.__BUILD).split('').join('.');
+window.__BUILD=167;window.__VER=String(window.__BUILD).split('').join('.');
 (function(){
   // النسخة المدمجة القديمة (53) بتعتبر أي نسخة «pending» بايزة وترجّع الأصلية.
   // بننضّف العلامتين دول بعد ما الصفحة تشتغل، عشان مايحصلش رجوع لوحده.
@@ -393,6 +393,10 @@ html.day .credit .crL,html.day .credit .crN,html.day .credit .crV{color:#8a6d1d}
 #cabPage{max-width:560px;margin:0 auto;padding:12px 14px 40px}
 .cabTop{display:flex;align-items:center;gap:10px;margin-bottom:14px}
 .cabTop h2{flex:1;text-align:center;margin:0;font-size:18px}
+.cCount{display:inline-block;min-width:24px;padding:1px 9px;border-radius:999px;background:#332b45;color:#cfc4f0;font-size:13px;font-weight:700}
+.day .cCount{background:#efe6c8;color:#5a4712}
+.cabCard .cNo{display:inline-flex;align-items:center;justify-content:center;min-width:23px;height:23px;padding:0 5px;border-radius:999px;background:#332b45;color:#cfc4f0;font-size:12px;font-weight:700}
+.day .cabCard .cNo{background:#efe6c8;color:#5a4712}
 #cabBack{padding:8px 14px;border-radius:12px;font-family:inherit;font-size:15px;background:#2c2539;border:2px solid #6c4fa8;color:#cfc4f0}
 .cabForm{background:#242028;border:1px solid #3a3348;border-radius:18px;padding:14px;margin-bottom:16px;display:flex;flex-direction:column;gap:10px}
 .cabRow{display:flex;flex-direction:column;gap:5px}
@@ -404,14 +408,18 @@ html.day .credit .crL,html.day .credit .crN,html.day .credit .crV{color:#8a6d1d}
 .day .cMini{color:#7a5bd0}
 .cabCard .cWarn{font-size:12.5px;color:#e6b34d;margin:-4px 0 9px;line-height:1.4}
 #cabAdd{font-family:inherit;font-size:16px;padding:12px;border-radius:14px;border:0;background:linear-gradient(135deg,#7b5cc4,#5a3fa0);color:#fff;font-weight:700}
-.cabCard{background:#242028;border:1px solid #3a3348;border-radius:16px;padding:13px;margin-bottom:10px}
+.cabCard{background:#242028;border:1px solid #3a3348;border-radius:16px;padding:13px;margin-bottom:10px;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .cabCard .cRow{display:flex;gap:6px;align-items:baseline;font-size:14px;line-height:1.9}
 .cabCard .cK{opacity:.6;white-space:nowrap}
 .cabCard .cV{font-weight:700}
 .cabCard .cLink{color:#a693e6;text-decoration:underline dotted;cursor:pointer}
+.cabCard .cAddr{font-weight:400;opacity:.9;cursor:pointer}
+.cabCard .cLtr{direction:ltr;unicode-bidi:isolate}
 .day .cabCard .cLink{color:#7a5bd0}
 .cabCard .cFoot{display:flex;align-items:center;gap:8px;margin-top:8px}
-.cabCard .cGo{flex:1;font-family:inherit;font-size:14px;padding:10px 12px;border-radius:11px;border:1px solid #1f9d55;background:linear-gradient(135deg,#1f9d55,#157a41);color:#fff;font-weight:700}
+.cabCard .cGo{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:7px;font-family:inherit;font-size:14px;font-weight:700;padding:11px 10px;border-radius:12px;border:1px solid #1f9d55;background:linear-gradient(135deg,#1f9d55,#157a41);color:#fff}
+.cabCard .cSh{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:7px;font-family:inherit;font-size:14px;font-weight:700;padding:11px 10px;border-radius:12px;border:1px solid #6c4fa8;background:linear-gradient(135deg,#6f4fb8,#4b3486);color:#fff}
+.cabCard .cGo svg,.cabCard .cSh svg{width:16px;height:16px;flex:0 0 auto;display:block}
 .day .cabCard .cGo{background:linear-gradient(135deg,#1f9d55,#157a41);color:#fff}
 .cabCard .cHint{font-size:11.5px;opacity:.45;margin-top:6px}
 .cabCard .cCp{font-family:inherit;font-size:12px;padding:4px 10px;border-radius:9px;border:1px solid #4a4160;background:transparent;color:#a693e6}
@@ -427,6 +435,8 @@ html.day .credit .crL,html.day .credit .crN,html.day .credit .crV{color:#8a6d1d}
 #cabGeo.busy{opacity:.6;pointer-events:none}
 #cabGeoState{font-size:12.5px;line-height:1.6;margin-top:6px}
 #cabGeoState.ok{color:#63d18d;opacity:1}
+#cabOpenMap{font-family:inherit;font-size:14px;padding:11px;border-radius:12px;border:1px solid #6c4fa8;background:#2c2539;color:#cfc4f0;margin-top:8px}
+.day #cabOpenMap{background:linear-gradient(135deg,#fff8e1,#e6c566);color:#3b2f0b;border-color:#c9a227}
 #cabGeoState.err{color:#e6b34d;opacity:1}
 .cabCard .cL{font-size:14px;opacity:.8;line-height:1.5;margin-bottom:10px}
 .cabActs{display:flex;gap:8px}
@@ -441,6 +451,32 @@ html.day .credit .crL,html.day .credit .crN,html.day .credit .crV{color:#8a6d1d}
 .day .cabCard .cM{background:#e6dcc0;color:#5a4712}
 .day .cabActs button{background:linear-gradient(135deg,#fff8e1,#e6c566);color:#3b2f0b;border-color:#c9a227}
 .day .cabActs .cGo{background:linear-gradient(135deg,#1f9d55,#157a41);color:#fff;border-color:#1f9d55}
+
+#cabTrashBtn{font-family:inherit;font-size:13px;padding:9px 14px;border-radius:11px;border:1px dashed #5a4a7a;background:transparent;color:#a693e6;margin:6px auto 0;display:block}
+#cabTrashWrap{margin-top:12px}
+.trHead{font-size:13px;opacity:.6;text-align:center;margin-bottom:8px}
+.cabCard.trashed{opacity:.75}
+.pinWrap{position:fixed;inset:0;background:#000a;display:flex;align-items:center;justify-content:center;z-index:60;padding:20px}
+.pinBox{background:#242028;border:1px solid #3a3348;border-radius:18px;padding:18px;width:100%;max-width:320px;text-align:center}
+.day .pinBox{background:#fffdf5;border-color:#e0d6b8;color:#3b2f0b}
+.pinT{font-size:15px;font-weight:700;margin-bottom:12px}
+#cabPin{width:100%;box-sizing:border-box;font-family:inherit;font-size:20px;letter-spacing:8px;text-align:center;padding:12px;border-radius:12px;border:1px solid #4a4160;background:#1b1822;color:inherit}
+.day #cabPin{background:#fff;border-color:#d8cba4}
+.pinErr{color:#e08a9a;font-size:12.5px;min-height:18px;margin-top:8px}
+.pinActs{display:flex;gap:8px;margin-top:6px}
+.pinActs button{flex:1;font-family:inherit;font-size:15px;padding:11px;border-radius:12px;border:1px solid #6c4fa8;background:#2c2539;color:#cfc4f0}
+#ceSave{background:linear-gradient(135deg,#7b5cc4,#5a3fa0);border:0;color:#fff;font-weight:700}
+.ceIn{width:100%;box-sizing:border-box;font-family:inherit;font-size:15px;padding:11px 12px;border-radius:12px;border:1px solid #4a4160;background:#1b1822;color:inherit;margin-bottom:9px;text-align:right}
+.day .ceIn{background:#fff;border-color:#d8cba4}
+.cabCard{position:relative}
+.cabCard .cEdit{position:absolute;top:9px;left:9px;width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;border:1px solid #4a4160;background:#2c2539;color:#a693e6;padding:0}
+.cabCard .cEdit svg{width:16px;height:16px;display:block}
+.day .cabCard .cEdit{background:#fff8e1;border-color:#c9a227;color:#7a5bd0}
+#cabPinOk{background:linear-gradient(135deg,#7b5cc4,#5a3fa0);border:0;color:#fff;font-weight:700}
+.day .pinActs button{background:linear-gradient(135deg,#fff8e1,#e6c566);color:#3b2f0b;border-color:#c9a227}
+.day #cabPinOk{background:linear-gradient(135deg,#7b5cc4,#5a3fa0);color:#fff}
+.cabCard .cRest{font-family:inherit;font-size:13px;padding:8px 12px;border-radius:10px;border:1px solid #1f9d55;background:transparent;color:#63d18d;flex:1}
+.cabCard .cWipe{font-family:inherit;font-size:13px;padding:8px 12px;border-radius:10px;border:1px solid #7a3b4a;background:transparent;color:#e08a9a}
 </style>
 
 </head>
@@ -1697,25 +1733,45 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
 <section id="cabPage" hidden>
 <div class="cabTop">
 <button type="button" id="cabBack">‹ رجوع</button>
-<h2>كبائن أسيوط الجديدة ومواقعها</h2>
+<h2>كبائن أسيوط الجديدة ومواقعها <span id="cabCount" class="cCount">0</span></h2>
 </div>
 <div class="cabForm">
-<div class="cabRow"><label for="cabName">اسم الكابينة</label><input id="cabName" autocomplete="off" placeholder="كابينه 11-2"></div>
-<div class="cabRow"><label for="cabCode">كود الكابينة</label><input id="cabCode" autocomplete="off" placeholder="11-2-24-56"></div>
-<div class="cabRow"><label for="cabMsan">كود الميسان</label><input id="cabMsan" autocomplete="off" placeholder="كود الميسان"></div>
-<div class="cabRow"><label for="cabLoc">الموقع</label><input id="cabLoc" autocomplete="off" placeholder="شمال الجامعه بجوار قطعه 1067"></div>
+<div class="cabRow"><label for="cabName">اسم الكابينة</label><input id="cabName" autocomplete="off" placeholder="اكتب رقم الكابينة مثلا 4-2"></div>
+<div class="cabRow"><label for="cabCode">كود الميسان</label><input id="cabCode" autocomplete="off" placeholder="11-2-24-900"></div>
+<div class="cabRow"><label for="cabLoc">العنوان</label><input id="cabLoc" autocomplete="off" placeholder="اكتب المنطقة الموجودة بها الكابينة"></div>
 <div class="cabRow">
 <div class="geoRow" id="cabGeo" role="button" tabindex="0">
 <div class="gIc">📍</div>
 <div class="gTx"><div class="gT">إرسال موقعك الحالي</div><div class="gS">دقة تصل إلى ٩ أمتار</div></div>
 </div>
 <div id="cabGeoState" class="cabHint"></div>
-<input id="cabLink" autocomplete="off" placeholder="الصق الإحداثيات هنا" style="display:none">
+<button type="button" id="cabOpenMap" style="display:none">افتح جوجل ماب وانسخ لينك المكان</button>
+<input id="cabLink" autocomplete="off" placeholder="الصق لينك المكان أو الإحداثيات" style="display:none">
 </div>
 <button type="button" id="cabAdd">➕ إضافة الكابينة</button>
 </div>
 <div id="cabCards"></div>
+<button type="button" id="cabTrashBtn" hidden>السلة</button>
+<div id="cabTrashWrap" hidden><div class="trHead">الكباين المحذوفة</div><div id="cabTrashList"></div></div>
 </section>
+<div id="cabPinWrap" class="pinWrap" hidden>
+<div class="pinBox">
+<div class="pinT">اكتب الرقم السري</div>
+<input id="cabPin" type="password" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="••••">
+<div class="pinErr" id="cabPinErr"></div>
+<div class="pinActs"><button type="button" id="cabPinOk">تأكيد</button><button type="button" id="cabPinNo">إلغاء</button></div>
+</div>
+</div>
+<div id="cabEditWrap" class="pinWrap" hidden>
+<div class="pinBox" style="text-align:right">
+<div class="pinT" style="text-align:center">تعديل الكابينة</div>
+<input id="ceName" class="ceIn" autocomplete="off" placeholder="رقم الكابينة">
+<input id="ceCode" class="ceIn" autocomplete="off" placeholder="كود الميسان">
+<input id="ceLoc" class="ceIn" autocomplete="off" placeholder="العنوان">
+<div class="pinErr" id="ceErr"></div>
+<div class="pinActs"><button type="button" id="ceSave">حفظ</button><button type="button" id="ceCancel">إلغاء</button></div>
+</div>
+</div>
 <section id="admin" hidden>
 <button type="button" id="menuBtn" aria-label="القائمة">☰</button>
 <button type="button" id="adminTheme" class="themeBtn">☀️ نهاري</button>
@@ -2269,6 +2325,7 @@ async function readXlsxRows(file){
         try{document.querySelectorAll('main').forEach(function(m){m.hidden=true})}catch(e){}
         try{const cr=document.querySelector('.credit');if(cr)cr.hidden=true}catch(e){}
         try{const th=$('theme');if(th)th.hidden=true}catch(e){}
+        try{const mm=$('mMenuBtn');if(mm)mm.hidden=true}catch(e){}
         const ad=$('admin');ad.hidden=false;ad.classList.remove('fadeOut');
         draw();refreshCloudQuiet();
       }catch(e){}
@@ -2805,23 +2862,79 @@ setTimeout(function(){
 (function(){
   var KEY='weCabs';
   var list=document.getElementById('cabCards');
-  var inN=document.getElementById('cabName'),inC=document.getElementById('cabCode'),inM=document.getElementById('cabMsan'),
+  var inN=document.getElementById('cabName'),inC=document.getElementById('cabCode'),
       inL=document.getElementById('cabLoc'),inK=document.getElementById('cabLink'),
       addB=document.getElementById('cabAdd');
   if(!list||!addB)return;
-  var SEED=[{name:'11-2',code:'11-2-24-56',msan:'11-2-24-56',loc:'شمال الجامعه بجوار قطعه 1067',link:'27.2799049, 31.2665735'}];
+  var SEEDS=[
+  {name:'11-2',code:'11-2-24-56',msan:'11-2-24-56',loc:'شمال الجامعه بجوار قطعه 1067',link:'27.2799049, 31.2665735'},
+  {name:'10-2',code:'55',msan:'55',loc:'شمال الجامعه بجوار قطعه 1245',link:'27.2799075, 31.2641687'},
+  {name:'5-2',code:'53',msan:'53',loc:'شمال الجامعه بجوار قطعه 405',link:'27.2844195, 31.2655827'},
+  {name:'6-2',code:'54',msan:'54',loc:'شمال الجامعه بجوار قطعه 1017',link:'27.2844195, 31.2655827'},
+  {name:'4-2',code:'52',msan:'52',loc:'شمال الجامعه بجوار قطعه 404',link:'27.2844195, 31.2655827'},
+  {name:'3-2',code:'51',msan:'51',loc:'شمال الجامعه بجوار قطعه 565',link:'27.2858342, 31.2667213'},
+  {name:'2-2',code:'50',msan:'50',loc:'شمال الجامعه بجوار قطعه 568',link:'27.2854758, 31.2667975'},
+  {name:'1-2',code:'49',msan:'49',loc:'شمال الجامعه بجوار قطعه 179',link:'27.288563, 31.2644997'},
+  {name:'4-1',code:'69',msan:'69',loc:'أمام مسجد الإشراف بجوار قطعه 551و',link:'27.2908524, 31.2701250'},
+  {name:'3-1',code:'68',msan:'68',loc:'أمام مسجد العارف بالله',link:'27.2898761, 31.2773138'},
+  {name:'2-1',code:'02-24-2-11',msan:'02-24-2-11',loc:'بجوار عماره محلب رقم 22',link:'27.2877763, 31.2767571'},
+  {name:'5-1',code:'17-24-2-11',msan:'17-24-2-11',loc:'بجوار قطعه 443 جنب احمد السمكري، ابني بيتك المرحلة التانيه',link:'27.2855728, 31.2713432'},
+  {name:'1-7-2',code:'19-24-2-11',msan:'19-24-2-11',loc:'ابني بيتك المرحلة الرابعه بجوار قطعه رقم 316',link:'27.2802410, 31.2713240'},
+  {name:'1-8-2',code:'18-24-2-11',msan:'18-24-2-11',loc:'ابني بيتك المرحلة الرابعة بجوار قطعه 147ج في ضهر الجامع الغفور الرحيم',link:'27.2808796, 31.2732994'},
+  {name:'1-9-2',code:'03-24-2-11',msan:'03-24-2-11',loc:'ابني بيتك المرحلة الرابعة بجوار قطعه رقم 143أ',link:'27.2829538, 31.2759232'},
+  {name:'8-1',code:'65-24-2-11',msan:'65-24-2-11',loc:'جنب المستثمر العشر عماير',link:'27.2850087, 31.2806420'},
+  {name:'1-1',code:'67-24-2-11',msan:'67-24-2-11',loc:'ابني بيتك المرحلة الأولى جنب الشهر العقاري',link:'27.2825169, 31.2830664'},
+  {name:'9-1',code:'28-24-2-11',msan:'28-24-2-11',loc:'حي الفلات في وش الكنيسة',link:'27.2801403, 31.2843813'},
+  {name:'7-1',code:'27-24-2-11',msan:'27-24-2-11',loc:'حي الفلات بجوار مدرسة المياه',link:'27.2861425, 31.2808807'},
+  {name:'6-1',code:'08-24-2-11',msan:'08-24-2-11',loc:'بجوار قطعه 149 جنب مسجد الرحمن',link:'27.2867298, 31.2863297'},
+  {name:'7-8',code:'40-24-2-11',msan:'40-24-2-11',loc:'بجوار قطعه رقم 915 في وش المجمع الطبي، رجال الاعمال',link:'27.2737240, 31.2828990'},
+  {name:'8-8',code:'41-24-2-11',msan:'41-24-2-11',loc:'بجوار قطعه رقم 960 جنب مدرسة النيل، رجال الاعمال',link:'27.2722940, 31.2777930'},
+  {name:'5-8',code:'38-24-2-11',msan:'38-24-2-11',loc:'بجوار كهرباء الحي التاني، رجال الاعمال',link:'27.2692464, 31.2836429'},
+  {name:'2-8',code:'35-24-2-11',msan:'35-24-2-11',loc:'بجوار قطعه رقم 426 الشارع الي في وش الجهاز، رجال الاعمال',link:'27.2692332, 31.2887743'},
+  {name:'1-8',code:'34-24-2-11',msan:'34-24-2-11',loc:'بجوار قطعه رقم 272 أمام بنك مصر، رجال الاعمال',link:'27.2699893, 31.2915975'},
+  {name:'6-8',code:'39-24-2-11',msan:'39-24-2-11',loc:'بجوار مسجد الساعه، رجال الاعمال',link:'27.2678685, 31.2807152'},
+  {name:'4-8',code:'37-24-2-11',msan:'37-24-2-11',loc:'بجوار قطعه رقم 63 أمام مسجد الرضوان، رجال الاعمال',link:'27.2739648, 31.2859104'}
+];
+  var PIN='1997';
+  function tLoad(){try{var a=JSON.parse(localStorage.getItem('weCabsTrash')||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
+  function tSave(a){try{localStorage.setItem('weCabsTrash',JSON.stringify(a))}catch(e){}}
+  function askPin(cb){
+    var w=document.getElementById('cabPinWrap'),inp=document.getElementById('cabPin'),err=document.getElementById('cabPinErr');
+    if(!w||!inp)return;
+    err.textContent='';inp.value='';w.hidden=false;setTimeout(function(){try{inp.focus()}catch(e){}},60);
+    document.getElementById('cabPinNo').onclick=function(){w.hidden=true;inp.value=''};
+    document.getElementById('cabPinOk').onclick=function(){
+      if((inp.value||'').trim()===PIN){w.hidden=true;inp.value='';cb()}
+      else{err.textContent='الرقم غلط';inp.value='';try{inp.focus()}catch(e){}}
+    };
+    inp.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();document.getElementById('cabPinOk').click()}};
+  }
+  function seedMerge(a){
+    var done=[];
+    try{done=JSON.parse(localStorage.getItem('weCabsSeedDone')||'[]')||[]}catch(e){done=[]}
+    if(!Array.isArray(done))done=[];
+    var ch=false;
+    var tr=[];try{tr=JSON.parse(localStorage.getItem('weCabsTrash')||'[]')||[]}catch(e){tr=[]}
+    SEEDS.forEach(function(sd){
+      if(done.indexOf(sd.name)>=0)return;
+      var exists=a.some(function(x){return x&&((x.name||'').trim()===sd.name)});
+      var dead=Array.isArray(tr)&&tr.some(function(x){return x&&((x.name||'').trim()===sd.name)});
+      if(!exists&&!dead){a.push({name:sd.name,code:sd.code,msan:sd.msan,loc:sd.loc,link:sd.link,ts:Date.now()});ch=true}
+      done.push(sd.name);
+    });
+    try{localStorage.setItem('weCabsSeedDone',JSON.stringify(done))}catch(e){}
+    return ch;
+  }
   function load(){
     var raw=null;
     try{raw=localStorage.getItem(KEY)}catch(e){}
-    if(raw===null){var sd=SEED.map(function(x){return {name:x.name,code:x.code,msan:x.msan||'',loc:x.loc,link:x.link,ts:Date.now()}});save(sd);return sd}
-    try{
-      var a=JSON.parse(raw||'[]');
-      if(!Array.isArray(a))return [];
-      var ch=false;
-      a.forEach(function(x){if(!x)return;if(x.code==='11-2-24-56'){if(!(x.link||'').trim()){x.link='27.2799049, 31.2665735';ch=true}if(!(x.msan||'').trim()){x.msan=x.code;ch=true}}});
-      if(ch)save(a);
-      return a;
-    }catch(e){return []}
+    var a=[];
+    if(raw!==null){try{a=JSON.parse(raw||'[]');if(!Array.isArray(a))a=[]}catch(e){a=[]}}
+    var ch=false;
+    a.forEach(function(x){if(!x)return;if(x.code==='11-2-24-56'){if(!(x.link||'').trim()){x.link='27.2799049, 31.2665735';ch=true}if(!(x.msan||'').trim()){x.msan=x.code;ch=true}}});
+    if(seedMerge(a))ch=true;
+    if(ch||raw===null)save(a);
+    return a;
   }
   function save(a){try{localStorage.setItem(KEY,JSON.stringify(a))}catch(e){}}
   function say(m){try{toast(m)}catch(e){try{alert(m)}catch(_){}}}
@@ -2861,6 +2974,8 @@ setTimeout(function(){
     if(t.mode==='dir')u='https://www.google.com/maps/dir/?api=1&travelmode=driving&destination='+encodeURIComponent(t.dest);
     else if(t.mode==='open')u=t.url;
     else u='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(t.q);
+    var F=bridge();
+    if(F&&typeof F.maps==='function'&&t.mode!=='open'){try{F.maps(t.mode==='dir'?t.dest:t.q);return}catch(e){}}
     var a=document.createElement('a');
     a.href=u;a.target='_blank';a.rel='noopener noreferrer';
     a.style.position='fixed';a.style.left='-9999px';
@@ -2877,10 +2992,29 @@ setTimeout(function(){
       document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);say('تم النسخ ✅');
     }catch(e){say('مش قادر أنسخ')}
   }
+  function iso(v){return '\u2066'+String(v)+'\u2069'}
+  function shareText(c){
+    var t='كابينه: '+iso(c.name||'-');
+    var ms=(c.msan||'').trim()||(c.code||'').trim();
+    if(ms)t+='\nكود الميسان: '+iso(ms);
+    if((c.loc||'').trim())t+='\nالعنوان: '+c.loc.trim();
+    var tgt=targetOf(c);
+    if(tgt.mode==='dir')t+='\nhttps://www.google.com/maps/search/?api=1&query='+encodeURIComponent(tgt.dest);
+    else if(tgt.mode==='open')t+='\n'+tgt.url;
+    return t;
+  }
+  function shareCard(c){
+    var txt=shareText(c), F=bridge();
+    if(F&&typeof F.share==='function'){try{F.share(txt,'كابينة '+(c.name||''));return}catch(e){}}
+    if(navigator.share){try{navigator.share({text:txt}).catch(function(){});return}catch(e){}}
+    try{openUrl('https://wa.me/?text='+encodeURIComponent(txt));return}catch(e){}
+    copyTxt(txt);
+  }
   function render(){
     var a=load();
     list.innerHTML='';
-    if(!a.length){var d=document.createElement('div');d.className='cabEmpty';d.textContent='مفيش كبائن مضافة لسه. اكتب فوق واضغط إضافة.';list.appendChild(d);return}
+    var cnt=document.getElementById('cabCount');if(cnt)cnt.textContent=String(a.length);
+    if(!a.length){var d=document.createElement('div');d.className='cabEmpty';d.textContent='مفيش كبائن مضافة لسه. اكتب فوق واضغط إضافة.';list.appendChild(d);renderTrash();return}
     a.forEach(function(c,i){
       var card=document.createElement('div');card.className='cabCard';
       function row(k,v,cls){
@@ -2889,67 +3023,161 @@ setTimeout(function(){
         var s2=document.createElement('span');s2.className='cV'+(cls?' '+cls:'');s2.textContent=v;
         r.appendChild(s1);r.appendChild(s2);card.appendChild(r);return s2;
       }
-      row('كابينه :',c.name||'-');
+      var bEd=document.createElement('button');bEd.type='button';bEd.className='cEdit';
+      bEd.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
+      bEd.onclick=function(ev){try{ev.stopPropagation()}catch(e){};openEdit(i)};
+      card.appendChild(bEd);
+      var hr=document.createElement('div');hr.className='cRow';
+      var noEl=document.createElement('span');noEl.className='cNo';noEl.textContent=String(i+1);
+      var kEl=document.createElement('span');kEl.className='cK';kEl.textContent='كابينه :';
+      var vEl=document.createElement('span');vEl.className='cV cLtr';vEl.textContent=c.name||'-';
+      hr.appendChild(noEl);hr.appendChild(kEl);hr.appendChild(vEl);card.appendChild(hr);
       var msn=(c.msan||'').trim()||(c.code||'').trim();
-      if(msn)row('كود الميسان :',msn);
-      var locTxt=(c.loc||'').trim()||((c.link||'').trim()?'موقع محفوظ على الخريطة':'مفيش موقع');
-      var locEl=row('الموقع :',locTxt,'cLink');
+      if(msn){var msEl=row('كود الميسان :',msn);msEl.className='cV cLtr'}
+      var locTxt=(c.loc||'').trim()||((c.link||'').trim()?'موقع محفوظ على الخريطة':'مفيش عنوان');
+      var locEl=row('العنوان :',locTxt,'cAddr');
       locEl.onclick=function(ev){try{ev.stopPropagation()}catch(e){};go(c)};
-      var hint=document.createElement('div');hint.className='cHint';hint.textContent='(اضغط علي الموقع عشان تفتح الخريطه)';card.appendChild(hint);
+      var hint=document.createElement('div');hint.className='cHint';hint.textContent='(اضغط علي العنوان عشان تفتح الخريطه)';card.appendChild(hint);
       var foot=document.createElement('div');foot.className='cFoot';
-      var bGo=document.createElement('button');bGo.type='button';bGo.className='cGo';bGo.textContent='اذهب الي الموقع';
+      var SVG_GO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>';
+      var SVG_SH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.7l7.4-4.2M8.3 13.3l7.4 4.2"/></svg>';
+      var bGo=document.createElement('button');bGo.type='button';bGo.className='cGo';bGo.innerHTML=SVG_GO+'<span>اذهب الي الموقع</span>';
       bGo.onclick=function(ev){try{ev.stopPropagation()}catch(e){};go(c)};
       foot.appendChild(bGo);
-      var bCp=document.createElement('button');bCp.type='button';bCp.className='cCp';bCp.textContent='نسخ';
-      bCp.onclick=function(ev){try{ev.stopPropagation()}catch(e){};copyTxt([c.name,c.msan||c.code,c.loc].filter(Boolean).join(' · '))};
-      foot.appendChild(bCp);card.appendChild(foot);
+      var bSh=document.createElement('button');bSh.type='button';bSh.className='cSh';bSh.innerHTML=SVG_SH+'<span>مشاركة</span>';
+      bSh.onclick=function(ev){try{ev.stopPropagation()}catch(e){};shareCard(c)};
+      foot.appendChild(bSh);card.appendChild(foot);
       (function(idx,obj){
-        var tmr=null;
+        var tmr=null,armed=false;
         function stop(){if(tmr){clearTimeout(tmr);tmr=null}}
+        function del(){
+          if(armed)return;armed=true;
+          askPin(function(){
+            var arr=load();var it=arr.splice(idx,1)[0];
+            if(it){var tr=tLoad();tr.unshift(it);tSave(tr)}
+            save(arr);render();say('اتشالت للسلة');
+          });
+          setTimeout(function(){armed=false},1200);
+        }
         function arm(e){
-          if(e.target&&(e.target.tagName==='BUTTON'||e.target.className.indexOf('cLink')>=0))return;
-          stop();tmr=setTimeout(function(){
-            tmr=null;
-            if(confirm('أحذف '+(obj.name||'الكابينة')+'؟')){var arr=load();arr.splice(idx,1);save(arr);render();say('تم الحذف')}
-          },700);
+          if(e.target&&(e.target.tagName==='BUTTON'||String(e.target.className).indexOf('cAddr')>=0))return;
+          stop();tmr=setTimeout(function(){tmr=null;del()},600);
         }
         card.addEventListener('touchstart',arm,{passive:true});
         card.addEventListener('touchmove',stop,{passive:true});
-        card.addEventListener('touchend',stop);
-        card.addEventListener('touchcancel',stop);
         card.addEventListener('mousedown',arm);
         card.addEventListener('mouseup',stop);card.addEventListener('mouseleave',stop);
+        card.addEventListener('contextmenu',function(e){try{e.preventDefault()}catch(_){};stop();del()});
+        card.addEventListener('dragstart',function(e){try{e.preventDefault()}catch(_){}});
       })(i,c);
       list.appendChild(card);
     });
+    renderTrash();
+  }
+  function openEdit(idx){
+    var arr=load(),c=arr[idx];if(!c)return;
+    var w=document.getElementById('cabEditWrap');
+    document.getElementById('ceName').value=c.name||'';
+    document.getElementById('ceCode').value=(c.msan||c.code||'');
+    document.getElementById('ceLoc').value=c.loc||'';
+    document.getElementById('ceErr').textContent='';
+    w.hidden=false;
+    document.getElementById('ceCancel').onclick=function(){w.hidden=true};
+    document.getElementById('ceSave').onclick=function(){
+      var n=(document.getElementById('ceName').value||'').trim();
+      var k=(document.getElementById('ceCode').value||'').trim();
+      var l=(document.getElementById('ceLoc').value||'').trim();
+      if(!n&&!k){document.getElementById('ceErr').textContent='اكتب رقم الكابينة أو الكود';return}
+      var a=load();var it=a[idx];if(!it)return;
+      it.name=n;it.code=k;it.msan=k;it.loc=l;
+      save(a);w.hidden=true;render();say('تم التعديل ✅');
+    };
+  }
+  function renderTrash(){
+    var btn=document.getElementById('cabTrashBtn'),wrap=document.getElementById('cabTrashWrap'),tl=document.getElementById('cabTrashList');
+    if(!btn||!wrap||!tl)return;
+    var tr=tLoad();
+    btn.textContent='السلة ('+tr.length+')';
+    btn.hidden=tr.length?false:true;
+    tl.innerHTML='';
+    if(!tr.length){wrap.hidden=true;return}
+    tr.forEach(function(c,i){
+      var card=document.createElement('div');card.className='cabCard trashed';
+      var hr=document.createElement('div');hr.className='cRow';
+      var k=document.createElement('span');k.className='cK';k.textContent='كابينه :';
+      var v=document.createElement('span');v.className='cV';v.textContent=c.name||'-';
+      hr.appendChild(k);hr.appendChild(v);card.appendChild(hr);
+      var ms=(c.msan||'').trim()||(c.code||'').trim();
+      if(ms){var r2=document.createElement('div');r2.className='cRow';var k2=document.createElement('span');k2.className='cK';k2.textContent='كود الميسان :';var v2=document.createElement('span');v2.className='cV';v2.textContent=ms;r2.appendChild(k2);r2.appendChild(v2);card.appendChild(r2)}
+      var acts=document.createElement('div');acts.className='cFoot';
+      var bR=document.createElement('button');bR.type='button';bR.className='cRest';bR.textContent='رجوع للقائمة';
+      bR.onclick=function(){var arr=load();arr.unshift(c);save(arr);var t2=tLoad();t2.splice(i,1);tSave(t2);render();say('رجعت للقائمة ✅')};
+      var bW=document.createElement('button');bW.type='button';bW.className='cWipe';bW.textContent='مسح نهائي';
+      bW.onclick=function(){askPin(function(){var t2=tLoad();t2.splice(i,1);tSave(t2);renderTrash();say('اتمسحت')})};
+      acts.appendChild(bR);acts.appendChild(bW);card.appendChild(acts);
+      tl.appendChild(card);
+    });
+    wrap.hidden=false;
   }
   function add(){
-    var n=(inN.value||'').trim(),k=(inC.value||'').trim(),ms=(inM.value||'').trim(),l=(inL.value||'').trim(),lk=(inK.value||'').trim();
+    var n=(inN.value||'').trim(),k=(inC.value||'').trim(),ms=k,l=(inL.value||'').trim(),lk=(inK.value||'').trim();
     if(!n&&!k){say('اكتب اسم الكابينة أو كودها');try{inN.focus()}catch(e){}return}
     var arr=load();
     arr.unshift({name:n,code:k,msan:ms,loc:l,link:lk,ts:Date.now()});
     save(arr);render();
-    inN.value='';inC.value='';inM.value='';inL.value='';inK.value='';inK.style.display='none';setState('','');
+    inN.value='';inC.value='';inL.value='';inK.value='';inK.style.display='none';var omB=document.getElementById('cabOpenMap');if(omB)omB.style.display='none';setState('','');
     say('تمت الإضافة ✅');
     try{inN.focus()}catch(e){}
+  }
+  var FA=null;
+  function bridge(){if(window.FreeApp)FA=window.FreeApp;return FA}
+  bridge();
+  window.addEventListener('freeappready',function(){bridge()},{once:true});
+  function fix(){
+    return new Promise(function(res,rej){
+      var F=bridge();
+      if(F&&typeof F.location==='function'){
+        var pr=(typeof F.requestPermission==='function')?F.requestPermission('location'):Promise.resolve(true);
+        Promise.resolve(pr).then(function(ok){
+          if(!ok){rej({code:1,src:'app'});return}
+          return F.location({maxAge:30000}).then(function(r){
+            if(r&&typeof r.lat==='number'&&typeof r.lng==='number')res({la:r.lat,lo:r.lng,acc:r.accuracy});
+            else rej({code:2,src:'app'});
+          });
+        }).catch(function(){rej({code:2,src:'app'})});
+        return;
+      }
+      if(navigator.geolocation){
+        navigator.geolocation.getCurrentPosition(function(p){
+          res({la:p.coords.latitude,lo:p.coords.longitude,acc:p.coords.accuracy});
+        },function(e){rej({code:(e&&e.code)||2,src:'web'})},{enableHighAccuracy:true,timeout:20000,maximumAge:0});
+        return;
+      }
+      rej({code:0,src:'none'});
+    });
   }
   var geoB=document.getElementById('cabGeo'),geoState=document.getElementById('cabGeoState');
   function setState(txt,cls){if(!geoState)return;geoState.textContent=txt||'';geoState.className='cabHint'+(cls?(' '+cls):'')}
   if(geoB)geoB.onclick=function(){
-    if(!navigator.geolocation){setState('جهازك مش بيدعم تحديد الموقع، الصق الإحداثيات تحت','err');inK.style.display='';return}
     geoB.classList.add('busy');setState('بجيب موقعك...','');
-    navigator.geolocation.getCurrentPosition(function(p){
-      var la=p.coords.latitude.toFixed(7),lo=p.coords.longitude.toFixed(7);
+    fix().then(function(p){
+      var la=p.la.toFixed(7),lo=p.lo.toFixed(7);
       inK.value=la+', '+lo;inK.style.display='none';
       geoB.classList.remove('busy');
       setState('تم حفظ موقعك ✅  '+la+', '+lo,'ok');
-    },function(err){
+    }).catch(function(err){
       geoB.classList.remove('busy');
       inK.style.display='';
-      var cd=(err&&err.code)?(' (كود '+err.code+')'):'';
-      setState('مش قادر أجيب موقعك'+cd+'. افتح جوجل ماب، دوس مطول على الكابينة، انسخ الإحداثيات والصقها تحت','err');
-      openMaps();
-    },{enableHighAccuracy:true,timeout:20000,maximumAge:0});
+      var omB=document.getElementById('cabOpenMap');if(omB)omB.style.display='';
+      var F=bridge();
+      if(F&&typeof F.openSettings==='function'&&err&&err.code===1){
+        setState('الموقع مقفول للبرنامج. دوس الزرار تحت وفعّل الموقع، أو الصق لينك المكان هنا','err');
+        if(omB){omB.textContent='افتح إعدادات البرنامج';omB.onclick=function(ev){try{ev.stopPropagation()}catch(e){};F.openSettings()}}
+      }else{
+        var cd=(err&&err.code&&err.src!=='app')?(' (كود '+err.code+')'):'';
+        setState('مش قادر أجيب موقعك'+cd+'. دوس الزرار تحت، افتح جوجل ماب، دوس مطول على مكان الكابينة، بعدين مشاركة ← نسخ الرابط، والصق اللينك هنا','err');
+      }
+    });
   };
   function openUrl(u){
     var a=document.createElement('a');
@@ -2959,11 +3187,21 @@ setTimeout(function(){
     try{a.click()}catch(e){try{location.href=u}catch(_){}}
     setTimeout(function(){try{a.parentNode.removeChild(a)}catch(e){}},1500);
   }
-  function openMaps(){openUrl('https://www.google.com/maps/@?api=1&map_action=map')}
+  function openMaps(){var F=bridge();if(F&&typeof F.maps==='function'){try{F.maps('أسيوط الجديدة');return}catch(e){}}openUrl('https://www.google.com/maps/@?api=1&map_action=map')}
   var om=document.getElementById('cabOpenMap');
-  if(om)om.onclick=openMaps;
+  if(om)om.onclick=function(ev){try{ev.stopPropagation()}catch(e){};openMaps()};
+  if(inK)inK.addEventListener('input',function(){
+    var v=(inK.value||'').trim();
+    if(v){setState('تم ✅ هيتحفظ مع الكابينة','ok')}else{setState('','')}
+  });
+  var tBtn=document.getElementById('cabTrashBtn');
+  if(tBtn)tBtn.onclick=function(){
+    var w=document.getElementById('cabTrashWrap');if(!w)return;
+    w.hidden=!w.hidden;
+    if(!w.hidden)try{w.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}
+  };
   addB.onclick=add;
-  [inN,inC,inM,inL,inK].forEach(function(el){if(!el)return;el.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();add()}})});
+  [inN,inC,inL,inK].forEach(function(el){if(!el)return;el.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();add()}})});
   render();
   window.__cabRender=render;window.__cabDest=destOf;window.__cabTarget=targetOf;
 })();
