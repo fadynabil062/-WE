@@ -2,13 +2,13 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<!--APPVER:2026-12-31 22:00--><!--BUILD:183-->
+<!--APPVER:2026-12-31 23:45--><!--BUILD:188-->
 <script>
 try{var __p=setInterval(function(){},999);clearInterval(__p);window.__tmBase=__p;for(var __k=1;__k<__p;__k++){try{clearInterval(__k)}catch(e){}try{clearTimeout(__k)}catch(e){}}}catch(e){}
 window.onerror=function(m,src,l,c){try{if(typeof toast==='function')toast('خطأ (سطر '+l+'): '+(m||''))}catch(e){}return false};
 window.addEventListener('unhandledrejection',function(ev){try{var __m=String((ev.reason&&ev.reason.message)||'');if(/fetch|network|offline|abort|timeout|load failed/i.test(__m))return;if(typeof toast==='function')toast('خطأ: '+__m)}catch(e){}});
-window.__MY='2026-12-31 22:00';
-window.__BUILD=183;window.__VER=String(window.__BUILD).split('').join('.');
+window.__MY='2026-12-31 23:45';
+window.__BUILD=188;window.__VER=String(window.__BUILD).split('').join('.');
 (function(){
   // النسخة المدمجة القديمة (53) بتعتبر أي نسخة «pending» بايزة وترجّع الأصلية.
   // بننضّف العلامتين دول بعد ما الصفحة تشتغل، عشان مايحصلش رجوع لوحده.
@@ -168,7 +168,8 @@ html.day{background:linear-gradient(#fff,#fbf3dc) fixed}
 textarea{width:100%;font:inherit;color:#fff;background:#141117;border:2px solid #8b6cc4;border-radius:14px;padding:9px 12px;resize:none}
 #notes{height:36px;min-height:36px;max-height:36px;padding:5px 10px;font-size:14px;line-height:1.3;resize:none;overflow:auto}
 #pasteTxt{height:42px;min-height:42px;max-height:42px;resize:none;overflow:auto}
-article{display:grid;grid-template-columns:1fr 1fr;gap:6px;border:1px solid #999;padding:8px}
+article{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#2a2438;border:2px solid #7f5fd0;padding:10px 11px;border-radius:16px;margin-bottom:14px;box-shadow:0 26px 52px #000000f5,0 10px 22px #000000b3,0 2px 4px #000000cc,inset 0 1px 0 #ffffff26}
+.day article{background:#fffdf7;box-shadow:0 24px 46px #b8914aa8,0 10px 20px #b8914a80,0 3px 6px #b8914a5c,inset 0 1px 0 #ffffff}
 .wide{grid-column:1/-1}
 article .cell.phone{padding:6px 7px}
 article .cell.phone>b{display:block;font-size:12px;opacity:.8;margin-bottom:2px;white-space:nowrap}
@@ -200,7 +201,7 @@ button.copy,.day button.copy{background:#5c2d91;color:#fff;border-color:#5c2d91}
 .day textarea,.day .cell{background:#fff;color:#3b2f0b;border-color:#c9a227}
 .day .cell b{color:#8a6d1d}
 a[href^="tel:"]{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;user-select:none;outline:0}
-.cell button.numcopy{background:none;border:0;padding:0 4px;color:inherit;text-decoration:underline;-webkit-tap-highlight-color:transparent}
+.cell button.numcopy{background:none;border:0;padding:0 4px;color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
 #theme,.day #theme,#theme:focus,#theme:hover{box-shadow:none;text-shadow:none;filter:none;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 #admin{max-width:900px;margin:auto}
@@ -3276,6 +3277,101 @@ setTimeout(function(){
   [inN,inC,inL,inK].forEach(function(el){if(!el)return;el.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();add()}})});
   render();
   window.__cabRender=render;window.__cabDest=destOf;window.__cabTarget=targetOf;
+})();
+</script>
+<script>
+/* ===== تنظيف الأرقام المكررة + منع التكرار وقت الحفظ ===== */
+(function(){
+  function normL(v){
+    var s=String(v==null?'':v).replace(/[\u0660-\u0669\u06F0-\u06F9]/g,function(d){return String.fromCharCode(d.charCodeAt(0)&15)});
+    return s.replace(/[^0-9]/g,'');
+  }
+  var F=['name','address','land','mobile','cab','box','term','inn','port','notes'];
+  function score(c){var n=0;for(var i=0;i<F.length;i++){if(String(c[F[i]]||'').trim())n++}return n}
+  function groups(){
+    var m=new Map();
+    (data||[]).forEach(function(c){
+      if(!c.own)return;
+      var n=normL(c.land);
+      if(!n||n==='0')return;
+      if(!m.has(n))m.set(n,[]);
+      m.get(n).push(c);
+    });
+    var out=[];
+    m.forEach(function(arr,n){if(arr.length>1)out.push({n:n,arr:arr})});
+    return out;
+  }
+  function ready(){
+    var box=document.getElementById('drTools');
+    if(!box||document.getElementById('dedupe'))return !!box;
+    var b=document.createElement('button');
+    b.type='button';b.id='dedupe';b.textContent='♻️ تنظيف الأرقام المكررة';
+    var anchor=document.getElementById('renum');
+    box.insertBefore(b,anchor||null);
+    b.onclick=function(){
+      var g=groups();
+      if(!g.length){alert('مفيش أرقام أرضية مكررة في القائمة 👌');return}
+      var extra=0;g.forEach(function(x){extra+=x.arr.length-1});
+      var names=g.slice(0,5).map(function(x){return '• '+x.arr[0].name+' — '+x.arr[0].land+' ('+x.arr.length+')'}).join('\n');
+      if(!confirm('فيه '+extra+' سجل مكرر في '+g.length+' رقم أرضي:\n\n'+names+(g.length>5?'\n• ...':'')+'\n\nهحتفظ بسجل واحد لكل رقم (الأكمل بيانات) وأحذف الباقي من القائمة.\n\nنكمل؟'))return;
+      var kill=[];
+      g.forEach(function(x){
+        var srt=x.arr.slice().sort(function(a,b){
+          var d=score(b)-score(a);if(d)return d;
+          return (Number(b.id)||0)-(Number(a.id)||0);
+        });
+        srt.slice(1).forEach(function(c){kill.push(c)});
+      });
+      var ids=new Set(kill.map(function(c){return String(c.id)}));
+      var next=(data||[]).filter(function(c){return !ids.has(String(c.id))});
+      if(store(next)){
+        kill.forEach(function(c){try{hideId(c.id,c)}catch(e){}});
+        try{render()}catch(e){}
+        toast('اتحذف '+kill.length+' سجل مكرر ✅');
+      }else{alert('مش قادر أحفظ التعديل')}
+    };
+    return true;
+  }
+  var tries=0;
+  var iv=setInterval(function(){tries++;if(ready()||tries>40)clearInterval(iv)},250);
+  document.addEventListener('DOMContentLoaded',ready);
+  /* منع حفظ عميل بنفس الرقم الأرضي مرتين */
+  function guard(){
+    var f=document.getElementById('form');
+    if(!f||f.__dupGuard)return;
+    f.__dupGuard=1;
+    var orig=f.onsubmit;
+    f.onsubmit=function(e){
+      try{
+        if(typeof editing!=='undefined'&&!editing){
+          var n=normL(document.getElementById('land').value);
+          if(n&&n!=='0'){
+            var ex=(data||[]).find(function(c){return c.own&&normL(c.land)===n});
+            if(ex){
+              var save=confirm('الرقم الأرضي ده محفوظ قبل كده للعميل: '+ex.name+'\n\nتحب تحفظه كعميل جديد؟\nاضغط إلغاء عشان أفتح لك العميل القديم وتعدّله.');
+              if(!save){
+                if(e&&e.preventDefault)e.preventDefault();
+                f.reset();
+                editing=ex;
+                F.forEach(function(k){var el2=document.getElementById(k);if(el2)el2.value=ex[k]||''});
+                try{var bd=document.getElementById('brand');if(bd)bd.value=ex.brand||'هواوي'}catch(_){}
+                try{syncCab()}catch(_){}
+                var sb=document.getElementById('submit');if(sb)sb.textContent='حفظ التعديل';
+                try{calc()}catch(_){}
+                try{f.scrollIntoView()}catch(_){}
+                toast('فتحت العميل القديم: '+ex.name);
+                return;
+              }
+            }
+          }
+        }
+      }catch(err){}
+      return orig.apply(this,arguments);
+    };
+  }
+  var g2=setInterval(function(){guard()},300);
+  setTimeout(function(){clearInterval(g2)},15000);
+  document.addEventListener('DOMContentLoaded',guard);
 })();
 </script>
 </body>
