@@ -2,13 +2,13 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<!--APPVER:2026-12-31 23:55--><!--BUILD:189-->
+<!--APPVER:2027-01-01 00:05--><!--BUILD:190-->
 <script>
 try{var __p=setInterval(function(){},999);clearInterval(__p);window.__tmBase=__p;for(var __k=1;__k<__p;__k++){try{clearInterval(__k)}catch(e){}try{clearTimeout(__k)}catch(e){}}}catch(e){}
 window.onerror=function(m,src,l,c){try{if(typeof toast==='function')toast('خطأ (سطر '+l+'): '+(m||''))}catch(e){}return false};
 window.addEventListener('unhandledrejection',function(ev){try{var __m=String((ev.reason&&ev.reason.message)||'');if(/fetch|network|offline|abort|timeout|load failed/i.test(__m))return;if(typeof toast==='function')toast('خطأ: '+__m)}catch(e){}});
-window.__MY='2026-12-31 23:55';
-window.__BUILD=189;window.__VER=String(window.__BUILD).split('').join('.');
+window.__MY='2027-01-01 00:05';
+window.__BUILD=190;window.__VER=String(window.__BUILD).split('').join('.');
 (function(){
   // النسخة المدمجة القديمة (53) بتعتبر أي نسخة «pending» بايزة وترجّع الأصلية.
   // بننضّف العلامتين دول بعد ما الصفحة تشتغل، عشان مايحصلش رجوع لوحده.
@@ -3299,6 +3299,7 @@ setTimeout(function(){
   function groups(){
     var seen=new Set(),rows=[];
     var base=[];try{base=(typeof window.__allRows==='function'?window.__allRows():(cloud||[]))}catch(e){base=[]}
+    try{var ccx=JSON.parse(localStorage.getItem('cloudCache')||'[]');if(Array.isArray(ccx))base=base.concat(ccx)}catch(e){}
     base.concat(data||[]).forEach(function(c){
       if(!c)return;
       var k=String(c.id);
