@@ -2,13 +2,13 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<!--APPVER:2027-01-01 06:05--><!--BUILD:209-->
+<!--APPVER:2027-01-01 06:50--><!--BUILD:211-->
 <script>
 try{var __p=setInterval(function(){},999);clearInterval(__p);window.__tmBase=__p;for(var __k=1;__k<__p;__k++){try{clearInterval(__k)}catch(e){}try{clearTimeout(__k)}catch(e){}}}catch(e){}
 window.onerror=function(m,src,l,c){try{if(typeof toast==='function')toast('خطأ (سطر '+l+'): '+(m||''))}catch(e){}return false};
 window.addEventListener('unhandledrejection',function(ev){try{var __m=String((ev.reason&&ev.reason.message)||'');if(/fetch|network|offline|abort|timeout|load failed/i.test(__m))return;if(typeof toast==='function')toast('خطأ: '+__m)}catch(e){}});
-window.__MY='2027-01-01 06:05';
-window.__BUILD=209;window.__VER=String(window.__BUILD).split('').join('.');
+window.__MY='2027-01-01 06:50';
+window.__BUILD=211;window.__VER=String(window.__BUILD).split('').join('.');
 (function(){
   // النسخة المدمجة القديمة (53) بتعتبر أي نسخة «pending» بايزة وترجّع الأصلية.
   // بننضّف العلامتين دول بعد ما الصفحة تشتغل، عشان مايحصلش رجوع لوحده.
@@ -2191,6 +2191,7 @@ async function readXlsxRows(file){
       const res=await api({action:'list'});
       if(res&&res.ok&&Array.isArray(res.data)){
         const cur=new Set(res.data.map(c=>String(c.id)));
+        try{if(window.__catchUp)window.__catchUp(res.data)}catch(e){}
         if(!NA.init){NA.ids=new Set(cur);NA.init=true;naSaveIds()}
         else{
           const seen=NA.seen||(NA.seen=new Set());
@@ -2336,6 +2337,31 @@ async function readXlsxRows(file){
     }catch(e){}
   };
 
+
+  window.__catchUp=function(rows){
+    try{
+      var last=Number(localStorage.getItem('naLastMax')||0);
+      var maxId=0,fresh=[];
+      (rows||[]).forEach(function(c){
+        var sid=String(c.id);
+        if(!/^\d+$/.test(sid))return;
+        var n=Number(sid);
+        if(n>maxId)maxId=n;
+        if(last>0&&n>last)fresh.push(c);
+      });
+      if(maxId>last){try{localStorage.setItem('naLastMax',String(maxId))}catch(e){}}
+      if(last>0&&fresh.length){
+        fresh.sort(function(a,b){return (Number(b.id)||0)-(Number(a.id)||0)});
+        var n=fresh[0];
+        var t=fresh.length===1?('عميل جديد: '+(n.name||'')):(fresh.length+' عملاء جداد');
+        var b=(n.land?('أرضي '+n.land):'')+(n.address?(' · '+n.address):'');
+        try{nativeNotify(t,b)}catch(e){}
+        try{chime()}catch(e){}
+        toast(fresh.length===1?('عميل جديد: '+(n.name||'')):('فيه '+fresh.length+' عملاء جداد'));
+      }
+    }catch(e){}
+  };
+
   window.__pushDiag=function(){
     var F=window.FreeApp;
     var lines=[];
@@ -2364,9 +2390,22 @@ async function readXlsxRows(file){
         try{ok=nativeNotify('اختبار إشعار','لو وصلتك الرسالة دي يبقى الإشعار المحلي شغال ✓')}catch(e){ok=false}
         tb.textContent=ok?'اتبعت ✓ — اقفل وشوف':'مش متاح ✗';
       };
+      var sb=document.createElement('button');sb.type='button';sb.textContent='⏰ إشعار بعد دقيقة (اقفل البرنامج)';
+      sb.style.cssText='margin-top:8px;width:100%;padding:12px;border-radius:12px;border:2px solid #8b6cc4;background:#241f2e;color:#efe9ff;font-family:inherit;font-size:15px';
+      sb.onclick=function(){
+        var ok=false;
+        try{
+          var FF=window.FreeApp;
+          if(FF&&typeof FF.scheduleNotification==='function'){
+            FF.scheduleNotification('اختبار إشعار بعد دقيقة','لو وصلتك وانت قافل البرنامج يبقى الإشعار شغال ✓',60000,{exact:true});
+            ok=true;
+          }
+        }catch(e){ok=false}
+        sb.textContent=ok?'اتجدول ✓ — اقفل البرنامج واستنى دقيقة':'مش متاح ✗';
+      };
       var x=document.createElement('button');x.type='button';x.textContent='تم';x.style.cssText='margin-top:12px;width:100%;padding:12px;border-radius:12px;border:2px solid #8b6cc4;background:#3a2a63;color:#fff;font-family:inherit;font-size:16px';
       x.onclick=function(){w.remove()};
-      b.append(t,tb,x);w.append(b);document.body.append(w);
+      b.append(t,tb,sb,x);w.append(b);document.body.append(w);
     }
     try{
       if(F&&F.push&&typeof F.push.login==='function'){
