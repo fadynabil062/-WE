@@ -2,13 +2,13 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<!--APPVER:2027-01-01 01:25--><!--BUILD:195-->
+<!--APPVER:2027-01-01 01:45--><!--BUILD:196-->
 <script>
 try{var __p=setInterval(function(){},999);clearInterval(__p);window.__tmBase=__p;for(var __k=1;__k<__p;__k++){try{clearInterval(__k)}catch(e){}try{clearTimeout(__k)}catch(e){}}}catch(e){}
 window.onerror=function(m,src,l,c){try{if(typeof toast==='function')toast('خطأ (سطر '+l+'): '+(m||''))}catch(e){}return false};
 window.addEventListener('unhandledrejection',function(ev){try{var __m=String((ev.reason&&ev.reason.message)||'');if(/fetch|network|offline|abort|timeout|load failed/i.test(__m))return;if(typeof toast==='function')toast('خطأ: '+__m)}catch(e){}});
-window.__MY='2027-01-01 01:25';
-window.__BUILD=195;window.__VER=String(window.__BUILD).split('').join('.');
+window.__MY='2027-01-01 01:45';
+window.__BUILD=196;window.__VER=String(window.__BUILD).split('').join('.');
 (function(){
   // النسخة المدمجة القديمة (53) بتعتبر أي نسخة «pending» بايزة وترجّع الأصلية.
   // بننضّف العلامتين دول بعد ما الصفحة تشتغل، عشان مايحصلش رجوع لوحده.
@@ -71,7 +71,7 @@ window.__OTA=(function(){
         if(!(b>RUN)){if(__force)say('إنت على آخر نسخة ('+RUN+')');return}
         var s2=rd();
         if(s2.bad===b){if(__force)say('النسخة '+b+' فشلت قبل كده، ارفع رقم أعلى');return}
-        if(apply(h)){say('تم التحديث لنسخة '+b)}else if(__force){say('مش قادر أطبّق التحديث')}
+        if(apply(h)){setTimeout(function(){say('تم التحديث لنسخة '+b+' ✅')},450)}else if(__force){say('مش قادر أطبّق التحديث')}
       }).catch(function(){tryUrl(i+1)});
     }catch(e){tryUrl(i+1)}
   }
@@ -87,7 +87,7 @@ window.__OTA=(function(){
   }
   ready(function(){
     var s=rd();
-    if(s.html&&bOf(s.html)>RUN){ if(apply(s.html))return; }
+    if(s.html&&bOf(s.html)>RUN){ if(apply(s.html)){setTimeout(function(){say('تم التحديث لنسخة '+bOf(s.html)+' ✅')},450);return} }
     check(false);
   });
   return {check:check,info:function(){return rd()}};
@@ -142,7 +142,7 @@ dialog::backdrop{background:transparent}
 dialog{box-shadow:0 12px 34px #0009}
 
 #q{width:100%;margin-bottom:6px}
-#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#5c2d91;padding:8px 18px;border-radius:20px;opacity:0;pointer-events:none;white-space:nowrap;transition:opacity .3s}
+#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#5c2d91;padding:10px 18px;border-radius:20px;opacity:0;pointer-events:none;white-space:normal;max-width:88vw;text-align:center;line-height:1.5;z-index:900;box-shadow:0 10px 26px #000000a6;font-size:15px;transition:opacity .25s}
 #toast.show{opacity:1}
 .credit{position:absolute;top:8px;right:8px;pointer-events:none;font-family:'Segoe UI',Roboto,'Noto Kufi Arabic','Droid Arabic Kufi',Tahoma,Arial,sans-serif;text-align:center;padding:2px 28px;min-width:150px;line-height:1.1;font-size:13px;background:#1a1722;border:1px solid #8b6cc455;border-radius:12px;box-shadow:0 0 14px rgba(139,108,196,.30)}
 #theme{position:absolute;top:8px;left:8px;font-size:14px;padding:7px 14px}
@@ -575,9 +575,32 @@ html.day .credit .crL,html.day .credit .crN,html.day .credit .crV{color:#8a6d1d}
 const $=id=>document.getElementById(id), form=$('form');
 const KEY='subscribers';
 let timer;
+let __tq=[],__tOn=false;
 function toast(msg){
-  const t=$('toast');if(!t)return;t.textContent=msg;t.classList.add('show');
-  clearTimeout(timer);timer=setTimeout(()=>t.classList.remove('show'),2000);
+  const t=$('toast');if(!t)return;
+  const m=String(msg==null?'':msg);
+  if(__tq.length&&__tq[__tq.length-1]===m)return;
+  __tq.push(m);if(__tq.length>8)__tq.splice(0,__tq.length-8);
+  if(!__tOn)__tNext();
+}
+function __tNext(){
+  const t=$('toast');if(!t)return;
+  if(!__tq.length){__tOn=false;t.classList.remove('show');return}
+  __tOn=true;
+  const m=__tq.shift();
+  t.textContent=m;t.classList.add('show');
+  clearTimeout(timer);
+  const dur=Math.max(1800,Math.min(4500,1100+m.length*55));
+  timer=setTimeout(function(){const el2=$('toast');if(el2)el2.classList.remove('show');setTimeout(__tNext,200)},dur);
+}
+function __tHold(m){
+  const t=$('toast');if(!t)return;
+  __tq=[];__tOn=true;clearTimeout(timer);
+  t.textContent=String(m==null?'':m);t.classList.add('show');
+}
+function __tRelease(){
+  __tq=[];__tOn=false;clearTimeout(timer);
+  const t=$('toast');if(t)t.classList.remove('show');
 }
 const FIELDS=['name','address','land','mobile','cab','box','term','inn','port','notes'];
 const CABS=('1-1 1-2 1-3 1-4 1-5 1-6 2-2 2-3 2-4 3-1 3-2 3-3 3-4 3-5 4-1-1 4-1-2 4-1-3 4-1-4 4-3-1 4-3-2 4-5-1 4-5-2 4-5-3 4-6-1 4-6-2 4-6-3 4-6-4 4-7-1 4-7-2 4-2 4-8 5-1 5-2 5-3 5-4 5-5 5-6 5-7 5-8 5-9 5-10 5-11 7-1 7-2 7-3 7-4 12-1 12-2 12-3 12-4 12-5 12-6 12-7 12-8 7-8 7-9 9-9 16-3 16-4 16-5').split(' ');
@@ -2690,7 +2713,7 @@ async function readXlsxRows(file){
       const t0=Date.now();
       let pct=0;
       toast('برفع الملف...');
-      const tick=setInterval(function(){try{const sec=Math.round((Date.now()-t0)/1000);toast('برفع الملف... '+(pct?(pct+'% · '):'')+sec+' ثانية')}catch(e){}},900);
+      const tick=setInterval(function(){try{const sec=Math.round((Date.now()-t0)/1000);__tHold('برفع الملف... '+(pct?(pct+'% · '):'')+sec+' ثانية')}catch(e){}},900);
       try{
         const base='https://api.github.com/repos/'+GH.owner+'/'+encodeURIComponent(GH.repo)+'/contents/'+encodeURIComponent(path);
         const sha=await ghSha(path);
@@ -2705,11 +2728,11 @@ async function readXlsxRows(file){
         }catch(pe){
           put=await ghApi(base,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},hdr),body:payload});
         }
-        clearInterval(tick);
+        clearInterval(tick);__tRelease();
         if(put.status===401||put.status===403){toast('الكود مرفوض أو منتهي — امسحه وجرب كود جديد');return}
         if(put.ok){const sec=Math.max(1,Math.round((Date.now()-t0)/1000));toast('تم رفع '+path+' ✓ في '+sec+' ثانية — اقفل البرنامج وافتحه')}
         else toast('فشل الرفع: '+((put.body&&put.body.message)||('كود '+put.status)));
-      }catch(x){clearInterval(tick);toast(x&&x.message==='timeout'?'الرفع خد وقت طويل — جرب تاني':'تعذر الاتصال بجيت هوب')}
+      }catch(x){clearInterval(tick);__tRelease();toast(x&&x.message==='timeout'?'الرفع خد وقت طويل — جرب تاني':'تعذر الاتصال بجيت هوب')}
     })();
   }
   function needTok(){
