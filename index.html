@@ -2,13 +2,13 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<!--APPVER:2027-01-01 09:00--><!--BUILD:212-->
+<!--APPVER:2027-01-01 13:05--><!--BUILD:220-->
 <script>
 try{var __p=setInterval(function(){},999);clearInterval(__p);window.__tmBase=__p;for(var __k=1;__k<__p;__k++){try{clearInterval(__k)}catch(e){}try{clearTimeout(__k)}catch(e){}}}catch(e){}
 window.onerror=function(m,src,l,c){try{if(typeof toast==='function')toast('خطأ (سطر '+l+'): '+(m||''))}catch(e){}return false};
 window.addEventListener('unhandledrejection',function(ev){try{var __m=String((ev.reason&&ev.reason.message)||'');if(/fetch|network|offline|abort|timeout|load failed/i.test(__m))return;if(typeof toast==='function')toast('خطأ: '+__m)}catch(e){}});
-window.__MY='2027-01-01 09:00';
-window.__BUILD=212;window.__VER=String(window.__BUILD).split('').join('.');
+window.__MY='2027-01-01 13:05';
+window.__BUILD=220;window.__VER=String(window.__BUILD).split('').join('.');
 (function(){
   // النسخة المدمجة القديمة (53) بتعتبر أي نسخة «pending» بايزة وترجّع الأصلية.
   // بننضّف العلامتين دول بعد ما الصفحة تشتغل، عشان مايحصلش رجوع لوحده.
@@ -960,6 +960,7 @@ function sortNewestFirst(arr){
     return ib-ia;
   });
 }
+function isCabRec(c){try{return !!(c&&String(c.notes||'').indexOf('CAB|')===0)}catch(e){return false}}
 function recDate(c){
   const m=String((c&&c.date)||'').match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
   if(!m)return null;
@@ -1153,7 +1154,7 @@ function arNorm(t){
 function cloudIndex(){
   const arr=sheetCache||[];
   if(cloudIdxFor===arr&&cloudIdx)return cloudIdx;
-  cloudIdx=arr.map(c=>({c:c,s:arNorm(normNum([c.name,c.land,c.address,c.mobile,c.cab,c.box,c.term,c.inn,c.port,c.notes].join(' '))).toLowerCase()}));
+  cloudIdx=arr.filter(function(c){return !isCabRec(c)}).map(c=>({c:c,s:arNorm(normNum([c.name,c.land,c.address,c.mobile,c.cab,c.box,c.term,c.inn,c.port,c.notes].join(' '))).toLowerCase()}));
   cloudIdxFor=arr;return cloudIdx;
 }
 let shownMain=30,shownCloud=10,lastMainQ=null;
@@ -1221,7 +1222,7 @@ function render(animate){
   $('list').replaceChildren();
   if(!q){
     // الكروت اللي بتتحفظ من زرار «حفظ» بس
-    const mine=data.filter(c=>c.own);
+    const mine=data.filter(c=>c.own&&!isCabRec(c));
     $('count').textContent=mine.length;
     const idx=new Map(mine.map((c,i)=>[c.id,i]));
     const sorted=mine.slice().sort((a,b)=>{
@@ -1792,8 +1793,8 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
 <h2>كبائن أسيوط الجديدة ومواقعها <span id="cabCount" class="cCount">0</span></h2>
 </div>
 <div class="cabForm">
-<div class="cabRow"><label for="cabName">اسم الكابينة</label><input id="cabName" autocomplete="off" placeholder="اكتب رقم الكابينة مثلا 4-2"></div>
-<div class="cabRow"><label for="cabCode">كود الميسان</label><input id="cabCode" autocomplete="off" placeholder="11-2-24-900"></div>
+<div class="cabRow"><label for="cabName">اسم الكابينة</label><input id="cabName" autocomplete="off" dir="ltr" style="text-align:left" placeholder="اكتب رقم الكابينة مثلا 4-2"></div>
+<div class="cabRow"><label for="cabCode">كود الميسان</label><input id="cabCode" autocomplete="off" dir="ltr" style="text-align:left" placeholder="11-2-24-900"></div>
 <div class="cabRow"><label for="cabLoc">العنوان</label><input id="cabLoc" autocomplete="off" placeholder="اكتب المنطقة الموجودة بها الكابينة"></div>
 <div class="cabRow">
 <div class="geoRow" id="cabGeo" role="button" tabindex="0">
@@ -1822,11 +1823,11 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
 <div id="cabEditWrap" class="pinWrap" hidden>
 <div class="pinBox" style="text-align:right">
 <div class="pinT" style="text-align:center">تعديل الكابينة</div>
-<input id="ceName" class="ceIn" autocomplete="off" placeholder="رقم الكابينة">
-<input id="ceCode" class="ceIn" autocomplete="off" placeholder="كود الميسان">
+<input id="ceName" class="ceIn" autocomplete="off" dir="ltr" style="text-align:left" placeholder="رقم الكابينة">
+<input id="ceCode" class="ceIn" autocomplete="off" dir="ltr" style="text-align:left" placeholder="كود الميسان">
 <input id="ceLoc" class="ceIn" autocomplete="off" placeholder="العنوان">
 <div class="pinErr" id="ceErr"></div>
-<div class="pinActs"><button type="button" id="ceSave">حفظ</button><button type="button" id="ceCancel">إلغاء</button></div>
+<div class="pinActs"><button type="button" id="ceSwap" style="flex:0 0 auto">↔ اعكس الترتيب</button><button type="button" id="ceSave">حفظ</button><button type="button" id="ceCancel">إلغاء</button></div>
 </div>
 </div>
 <section id="admin" hidden>
@@ -2149,7 +2150,7 @@ async function readXlsxRows(file){
     const q=normNum(english($('adminQ').value.trim())).toLowerCase();
     const first=q?30:1;
     if(reset!==false||q!==lastAdminQ){lastAdminQ=q;shown=first}
-    const allRows=all();
+    const allRows=all().filter(c=>!isCabRec(c));
     $('adminCount').textContent=allRows.length;
     const rows=q?allRows.filter(c=>COLS.some(([k])=>normNum(c[k]).toLowerCase().includes(q))):allRows.slice().sort((a,b)=>((Number(b.id)||0)-(Number(a.id)||0)));
     const view=rows.slice(0,shown);
@@ -2347,9 +2348,17 @@ async function readXlsxRows(file){
         if(!/^\d+$/.test(sid))return;
         var n=Number(sid);
         if(n>maxId)maxId=n;
-        if(last>0&&n>last)fresh.push(c);
+        if(last>0&&n>last&&!isCabRec(c))fresh.push(c);
       });
       if(maxId>last){try{localStorage.setItem('naLastMax',String(maxId))}catch(e){}}
+      try{
+        (rows||[]).forEach(function(c){
+          if(!isCabRec(c))return;
+          var o=null;
+          try{o=JSON.parse(String(c.notes).slice(4))}catch(e){}
+          if(o&&window.__cabAddFromRemote)window.__cabAddFromRemote(o);
+        });
+      }catch(e){}
       if(last>0&&fresh.length){
         fresh.sort(function(a,b){return (Number(b.id)||0)-(Number(a.id)||0)});
         var n=fresh[0];
@@ -2819,17 +2828,25 @@ async function readXlsxRows(file){
       const tick=setInterval(function(){try{const sec=Math.round((Date.now()-t0)/1000);__tHold('برفع الملف... '+(pct?(pct+'% · '):'')+sec+' ثانية')}catch(e){}},900);
       try{
         const base='https://api.github.com/repos/'+GH.owner+'/'+encodeURIComponent(GH.repo)+'/contents/'+encodeURIComponent(path);
-        const sha=await ghSha(path);
-        const body={message:'تحديث '+path+' '+new Date().toISOString().slice(0,16).replace('T',' '),content:ghB64(await f.arrayBuffer()),branch:GH.branch};
-        if(sha)body.sha=sha;
-        const payload=JSON.stringify(body);
+        const contentB64=ghB64(await f.arrayBuffer());
         let put=null;
-        try{
-          put=await ghPut(base,null,payload,function(loaded,total){
-            pct=Math.min(99,Math.round(loaded*100/total));
-          });
-        }catch(pe){
-          put=await ghApi(base,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},hdr),body:payload});
+        for(let attempt=0;attempt<2;attempt++){
+          const sha=await ghSha(path);
+          const body={message:'تحديث '+path+' '+new Date().toISOString().slice(0,16).replace('T',' '),content:contentB64,branch:GH.branch};
+          if(sha)body.sha=sha;
+          const payload=JSON.stringify(body);
+          try{
+            put=await ghPut(base,null,payload,function(loaded,total){
+              pct=Math.min(99,Math.round(loaded*100/total));
+            });
+          }catch(pe){
+            put=await ghApi(base,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},hdr),body:payload});
+          }
+          if(put&&put.ok)break;
+          if(put&&(put.status===401||put.status===403))break;
+          const msg=String((put&&put.body&&put.body.message)||'');
+          if(put&&put.status!==409&&msg.indexOf('is at')<0)break;
+          await new Promise(function(r){setTimeout(r,1500)});
         }
         clearInterval(tick);__tRelease();
         if(put.status===401||put.status===403){toast('الكود مرفوض أو منتهي — امسحه وجرب كود جديد');return}
@@ -3053,23 +3070,23 @@ setTimeout(function(){
   {name:'1-2',code:'49',msan:'49',loc:'شمال الجامعه بجوار قطعه 179',link:'27.288563, 31.2644997'},
   {name:'4-1',code:'69',msan:'69',loc:'أمام مسجد الإشراف بجوار قطعه 551و',link:'27.2908524, 31.2701250'},
   {name:'3-1',code:'68',msan:'68',loc:'أمام مسجد العارف بالله',link:'27.2898761, 31.2773138'},
-  {name:'2-1',code:'02-24-2-11',msan:'02-24-2-11',loc:'بجوار عماره محلب رقم 22',link:'27.2877763, 31.2767571'},
-  {name:'5-1',code:'17-24-2-11',msan:'17-24-2-11',loc:'بجوار قطعه 443 جنب احمد السمكري، ابني بيتك المرحلة التانيه',link:'27.2855728, 31.2713432'},
-  {name:'1-7-2',code:'19-24-2-11',msan:'19-24-2-11',loc:'ابني بيتك المرحلة الرابعه بجوار قطعه رقم 316',link:'27.2802410, 31.2713240'},
-  {name:'1-8-2',code:'18-24-2-11',msan:'18-24-2-11',loc:'ابني بيتك المرحلة الرابعة بجوار قطعه 147ج في ضهر الجامع الغفور الرحيم',link:'27.2808796, 31.2732994'},
-  {name:'1-9-2',code:'03-24-2-11',msan:'03-24-2-11',loc:'ابني بيتك المرحلة الرابعة بجوار قطعه رقم 143أ',link:'27.2829538, 31.2759232'},
-  {name:'8-1',code:'65-24-2-11',msan:'65-24-2-11',loc:'جنب المستثمر العشر عماير',link:'27.2850087, 31.2806420'},
-  {name:'1-1',code:'67-24-2-11',msan:'67-24-2-11',loc:'ابني بيتك المرحلة الأولى جنب الشهر العقاري',link:'27.2825169, 31.2830664'},
-  {name:'9-1',code:'28-24-2-11',msan:'28-24-2-11',loc:'حي الفلات في وش الكنيسة',link:'27.2801403, 31.2843813'},
-  {name:'7-1',code:'27-24-2-11',msan:'27-24-2-11',loc:'حي الفلات بجوار مدرسة المياه',link:'27.2861425, 31.2808807'},
-  {name:'6-1',code:'08-24-2-11',msan:'08-24-2-11',loc:'بجوار قطعه 149 جنب مسجد الرحمن',link:'27.2867298, 31.2863297'},
-  {name:'7-8',code:'40-24-2-11',msan:'40-24-2-11',loc:'بجوار قطعه رقم 915 في وش المجمع الطبي، رجال الاعمال',link:'27.2737240, 31.2828990'},
-  {name:'8-8',code:'41-24-2-11',msan:'41-24-2-11',loc:'بجوار قطعه رقم 960 جنب مدرسة النيل، رجال الاعمال',link:'27.2722940, 31.2777930'},
-  {name:'5-8',code:'38-24-2-11',msan:'38-24-2-11',loc:'بجوار كهرباء الحي التاني، رجال الاعمال',link:'27.2692464, 31.2836429'},
-  {name:'2-8',code:'35-24-2-11',msan:'35-24-2-11',loc:'بجوار قطعه رقم 426 الشارع الي في وش الجهاز، رجال الاعمال',link:'27.2692332, 31.2887743'},
-  {name:'1-8',code:'34-24-2-11',msan:'34-24-2-11',loc:'بجوار قطعه رقم 272 أمام بنك مصر، رجال الاعمال',link:'27.2699893, 31.2915975'},
-  {name:'6-8',code:'39-24-2-11',msan:'39-24-2-11',loc:'بجوار مسجد الساعه، رجال الاعمال',link:'27.2678685, 31.2807152'},
-  {name:'4-8',code:'37-24-2-11',msan:'37-24-2-11',loc:'بجوار قطعه رقم 63 أمام مسجد الرضوان، رجال الاعمال',link:'27.2739648, 31.2859104'}
+  {name:'2-1',code:'11-2-24-02',msan:'11-2-24-02',loc:'بجوار عماره محلب رقم 22',link:'27.2877763, 31.2767571'},
+  {name:'5-1',code:'11-2-24-17',msan:'11-2-24-17',loc:'بجوار قطعه 443 جنب احمد السمكري، ابني بيتك المرحلة التانيه',link:'27.2855728, 31.2713432'},
+  {name:'1-7-2',code:'11-2-24-19',msan:'11-2-24-19',loc:'ابني بيتك المرحلة الرابعه بجوار قطعه رقم 316',link:'27.2802410, 31.2713240'},
+  {name:'1-8-2',code:'11-2-24-18',msan:'11-2-24-18',loc:'ابني بيتك المرحلة الرابعة بجوار قطعه 147ج في ضهر الجامع الغفور الرحيم',link:'27.2808796, 31.2732994'},
+  {name:'1-9-2',code:'11-2-24-03',msan:'11-2-24-03',loc:'ابني بيتك المرحلة الرابعة بجوار قطعه رقم 143أ',link:'27.2829538, 31.2759232'},
+  {name:'8-1',code:'11-2-24-65',msan:'11-2-24-65',loc:'جنب المستثمر العشر عماير',link:'27.2850087, 31.2806420'},
+  {name:'1-1',code:'11-2-24-67',msan:'11-2-24-67',loc:'ابني بيتك المرحلة الأولى جنب الشهر العقاري',link:'27.2825169, 31.2830664'},
+  {name:'9-1',code:'11-2-24-28',msan:'11-2-24-28',loc:'حي الفلات في وش الكنيسة',link:'27.2801403, 31.2843813'},
+  {name:'7-1',code:'11-2-24-27',msan:'11-2-24-27',loc:'حي الفلات بجوار مدرسة المياه',link:'27.2861425, 31.2808807'},
+  {name:'6-1',code:'11-2-24-08',msan:'11-2-24-08',loc:'بجوار قطعه 149 جنب مسجد الرحمن',link:'27.2867298, 31.2863297'},
+  {name:'7-8',code:'11-2-24-40',msan:'11-2-24-40',loc:'بجوار قطعه رقم 915 في وش المجمع الطبي، رجال الاعمال',link:'27.2737240, 31.2828990'},
+  {name:'8-8',code:'11-2-24-41',msan:'11-2-24-41',loc:'بجوار قطعه رقم 960 جنب مدرسة النيل، رجال الاعمال',link:'27.2722940, 31.2777930'},
+  {name:'5-8',code:'11-2-24-38',msan:'11-2-24-38',loc:'بجوار كهرباء الحي التاني، رجال الاعمال',link:'27.2692464, 31.2836429'},
+  {name:'2-8',code:'11-2-24-35',msan:'11-2-24-35',loc:'بجوار قطعه رقم 426 الشارع الي في وش الجهاز، رجال الاعمال',link:'27.2692332, 31.2887743'},
+  {name:'1-8',code:'11-2-24-34',msan:'11-2-24-34',loc:'بجوار قطعه رقم 272 أمام بنك مصر، رجال الاعمال',link:'27.2699893, 31.2915975'},
+  {name:'6-8',code:'11-2-24-39',msan:'11-2-24-39',loc:'بجوار مسجد الساعه، رجال الاعمال',link:'27.2678685, 31.2807152'},
+  {name:'4-8',code:'11-2-24-37',msan:'11-2-24-37',loc:'بجوار قطعه رقم 63 أمام مسجد الرضوان، رجال الاعمال',link:'27.2739648, 31.2859104'}
 ];
   var PIN='1997';
   try{
@@ -3113,6 +3130,32 @@ setTimeout(function(){
     try{localStorage.setItem('weCabsSeedDone',JSON.stringify(done))}catch(e){}
     return ch;
   }
+  function fixCode(v){
+    var t=String(v||'').trim();
+    var m=t.match(/^(\d{1,3})-24-2-11$/);
+    return m?('11-2-24-'+m[1]):t;
+  }
+  function fixName(v){
+    var t=String(v||'').trim();
+    var m=t.match(/^(\d{1,2})-(\d{1,2})$/);
+    if(!m)return t;
+    var a=m[1],b=m[2];
+    function isArea(x){return x==='1'||x==='2'||x==='7'||x==='8'}
+    if(!isArea(b)&&isArea(a))return b+'-'+a;
+    return t;
+  }
+  function migrate(){
+    var a=readRaw(),ch=false;
+    a.forEach(function(c){
+      if(!c)return;
+      var nc=fixCode(c.msan||c.code||'');
+      if(nc&&nc!==(c.msan||'')){c.msan=nc;ch=true}
+      if(nc&&nc!==(c.code||'')){c.code=nc;ch=true}
+      var nn=fixName(c.name||'');
+      if(nn&&nn!==(c.name||'')){c.name=nn;ch=true}
+    });
+    if(ch){try{save(a)}catch(e){}}
+  }
   function load(){
     var raw=null;
     try{raw=localStorage.getItem(KEY)}catch(e){}
@@ -3125,6 +3168,23 @@ setTimeout(function(){
     return a;
   }
   function save(a){try{localStorage.setItem(KEY,JSON.stringify(a))}catch(e){}}
+  /* ===== صفحة الكبائن مستقلة تمامًا: مفيش أي رفع أو سحب من جيت هوب ===== */
+  window.__cabAddFromRemote=function(o){
+    try{
+      if(!o)return;
+      var c={name:String(o.n||o.name||''),code:String(o.k||o.code||''),msan:String(o.k||o.code||''),loc:String(o.l||o.loc||''),link:String(o.lk||o.link||''),ts:Date.now()};
+      if(!c.name&&!c.code)return;
+      var cur=readRaw(),k=keyOf(c);
+      for(var i=0;i<cur.length;i++){if(keyOf(cur[i])===k)return}
+      cur.push(c);save(cur);
+      try{render()}catch(e){}
+      say('كابينة جديدة من الفنيين: '+(c.name||c.code));
+    }catch(e){}
+  };
+  try{migrate()}catch(e){}
+  setTimeout(function(){try{migrate();render()}catch(e){}},900);
+  setTimeout(function(){try{migrate()}catch(e){}},3000);
+
   function say(m){try{toast(m)}catch(e){try{alert(m)}catch(_){}}}
   function targetOf(c){
     var raw=(c.link||'').trim(), m;
@@ -3223,7 +3283,9 @@ setTimeout(function(){
       bEd.onclick=function(ev){try{ev.stopPropagation()}catch(e){};openEdit(i)};
       card.appendChild(bEd);
       var hr=document.createElement('div');hr.className='cRow';
-      var noEl=document.createElement('span');noEl.className='cNo';noEl.textContent=String(n+1);
+      var noEl=document.createElement('span');noEl.className='cNo';
+      var noTxt=String(c.name||'').trim().split('-')[0];
+      noEl.textContent=(noTxt&&/^[0-9]+$/.test(noTxt))?noTxt:String(n+1);
       var kEl=document.createElement('span');kEl.className='cK';kEl.textContent='كابينه :';
       var vEl=document.createElement('span');vEl.className='cV cLtr';vEl.textContent=c.name||'-';
       hr.appendChild(noEl);hr.appendChild(kEl);hr.appendChild(vEl);card.appendChild(hr);
@@ -3278,6 +3340,12 @@ setTimeout(function(){
     document.getElementById('ceErr').textContent='';
     w.hidden=false;
     document.getElementById('ceCancel').onclick=function(){w.hidden=true};
+    var sw=document.getElementById('ceSwap');
+    if(sw)sw.onclick=function(){
+      function rev(v){var p=String(v||'').trim().split('-');return p.length>1?p.reverse().join('-'):v}
+      var nEl=document.getElementById('ceName');
+      nEl.value=rev(nEl.value);
+    };
     document.getElementById('ceSave').onclick=function(){
       var n=(document.getElementById('ceName').value||'').trim();
       var k=(document.getElementById('ceCode').value||'').trim();
@@ -3326,6 +3394,11 @@ setTimeout(function(){
     var arr=load();
     arr.unshift({name:n,code:k,msan:ms,loc:l,link:lk,ts:Date.now()});
     save(arr);render();
+    try{
+      var payload={name:'كابينة '+(n||k),land:'',mobile:'',address:l,cab:n,box:'',term:'',inn:'',port:'',brand:'',
+        date:new Date().toLocaleDateString('en-GB'),notes:'CAB|'+JSON.stringify({n:n,k:k,l:l,lk:lk})};
+      if(typeof api==='function')api({action:'save',customer:payload}).catch(function(){});
+    }catch(e){}
     inN.value='';inC.value='';inL.value='';inK.value='';inK.style.display='none';var omB=document.getElementById('cabOpenMap');if(omB)omB.style.display='none';setState('','');
     say('تمت الإضافة ✅');
     try{inN.focus()}catch(e){}
