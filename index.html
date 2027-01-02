@@ -8,7 +8,7 @@ try{var __p=setInterval(function(){},999);clearInterval(__p);window.__tmBase=__p
 window.onerror=function(m,src,l,c){try{if(typeof toast==='function')toast('خطأ (سطر '+l+'): '+(m||''))}catch(e){}return false};
 window.addEventListener('unhandledrejection',function(ev){try{var __m=String((ev.reason&&ev.reason.message)||'');if(/fetch|network|offline|abort|timeout|load failed/i.test(__m))return;if(typeof toast==='function')toast('خطأ: '+__m)}catch(e){}});
 window.__MY='2027-01-02 11:15';
-window.__BUILD=223;window.__VER=String(window.__BUILD).split('').join('.');
+window.__BUILD=224;window.__VER=String(window.__BUILD).split('').join('.');
 (function(){
   // النسخة المدمجة القديمة (53) بتعتبر أي نسخة «pending» بايزة وترجّع الأصلية.
   // بننضّف العلامتين دول بعد ما الصفحة تشتغل، عشان مايحصلش رجوع لوحده.
@@ -756,6 +756,7 @@ const API_URL='https://script.google.com/macros/s/AKfycbz7uzF3m7Sg0s8J9tZye394Ss
 // ===== إشعار تيليجرام (build 223): الإشعار بيوصل وفادي مقفل البرنامج =====
 const TG_TOKEN='9270188520:AAGNga1EHSsNw2ivXWlvlJd58u67Gead48Q';
 const TG_CHAT='1481575289';
+function tgEsc(v){return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
 function tgPush(title,text){
   try{
     if(!TG_TOKEN||!TG_CHAT)return false;
@@ -763,14 +764,24 @@ function tgPush(title,text){
     fetch('https://api.telegram.org/bot'+TG_TOKEN+'/sendMessage',{
       method:'POST',
       headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({chat_id:TG_CHAT,text:msg,disable_notification:false}),
+      body:JSON.stringify({chat_id:TG_CHAT,text:msg,parse_mode:'HTML',disable_notification:false,disable_web_page_preview:true}),
       keepalive:true
     }).catch(function(){});
     return true;
   }catch(e){return false}
 }
+function tgNewCustomer(c){
+  var name=tgEsc(c&&c.name?c.name:'عميل');
+  var mob=c&&c.mobile?tgEsc(c.mobile):'';
+  var land=c&&c.land?tgEsc(c.land):'';
+  var lines=['🔔 <b>عميل جديد</b>','','👤 '+name];
+  if(mob)lines.push('📱 '+mob);
+  if(land)lines.push('☎️ '+land);
+  if(c&&c.address)lines.push('📍 '+tgEsc(c.address));
+  return tgPush('',lines.join('\n'));
+}
 window.__tgTest=function(){
-  var ok=tgPush('اختبار إشعار','لو وصلتك الرسالة دي يبقى الإشعار شغال ✓');
+  var ok=tgNewCustomer({name:'عميل تجربة',mobile:'01000000000',land:'0880000000',address:'شارع الجمهورية'});
   toast(ok?'اتبعت — بص على تيليجرام':'تيليجرام مش مضبوط');
 };
 let TOKEN='',ROLE='',TUSER='',AUTH_EXP=0;
@@ -2462,7 +2473,7 @@ async function readXlsxRows(file){
     try{
       if(!c||ROLE==='admin')return;
       var body=(c.name||'عميل')+(c.mobile?(' · '+c.mobile):'');
-      try{tgPush('عميل جديد',body)}catch(e){}
+      try{tgNewCustomer(c)}catch(e){}
       var F=window.FreeApp;
       if(!F||typeof F.notifyUser!=='function')return;
       try{F.notifyUser('admin',{title:'عميل جديد',body:body}).catch(function(){})}catch(e){}
