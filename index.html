@@ -2,13 +2,13 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<!--APPVER:2027-01-01 13:05--><!--BUILD:220-->
+<!--APPVER:2027-01-02 11:15--><!--BUILD:222-->
 <script>
 try{var __p=setInterval(function(){},999);clearInterval(__p);window.__tmBase=__p;for(var __k=1;__k<__p;__k++){try{clearInterval(__k)}catch(e){}try{clearTimeout(__k)}catch(e){}}}catch(e){}
 window.onerror=function(m,src,l,c){try{if(typeof toast==='function')toast('خطأ (سطر '+l+'): '+(m||''))}catch(e){}return false};
 window.addEventListener('unhandledrejection',function(ev){try{var __m=String((ev.reason&&ev.reason.message)||'');if(/fetch|network|offline|abort|timeout|load failed/i.test(__m))return;if(typeof toast==='function')toast('خطأ: '+__m)}catch(e){}});
-window.__MY='2027-01-01 13:05';
-window.__BUILD=220;window.__VER=String(window.__BUILD).split('').join('.');
+window.__MY='2027-01-02 11:15';
+window.__BUILD=223;window.__VER=String(window.__BUILD).split('').join('.');
 (function(){
   // النسخة المدمجة القديمة (53) بتعتبر أي نسخة «pending» بايزة وترجّع الأصلية.
   // بننضّف العلامتين دول بعد ما الصفحة تشتغل، عشان مايحصلش رجوع لوحده.
@@ -497,6 +497,15 @@ html.day .credit .crL,html.day .credit .crN,html.day .credit .crV{color:#8a6d1d}
 .day #cabPinOk{background:linear-gradient(135deg,#7b5cc4,#5a3fa0);color:#fff}
 .cabCard .cRest{font-family:inherit;font-size:13px;padding:8px 12px;border-radius:10px;border:1px solid #1f9d55;background:transparent;color:#63d18d;flex:1}
 .cabCard .cWipe{font-family:inherit;font-size:13px;padding:8px 12px;border-radius:10px;border:1px solid #7a3b4a;background:transparent;color:#e08a9a}
+
+/* build 222: زر الاتصال بقى دايرة نضيفة + منع خروج الرقم بره الخانة */
+article a.call,.day article a.call{flex:0 0 auto;width:30px;height:30px;min-width:30px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:#1e7e3a;color:#fff;text-decoration:none}
+a.call svg{width:16px;height:16px;display:block}
+article .cell.phone{display:flex;align-items:center;gap:6px}
+article .cell.phone>span{flex:1 1 auto;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:2px 5px}
+article .cell.phone>span>b{white-space:nowrap;margin:0}
+article .cell.phone .numcopy{white-space:nowrap;max-width:100%}
+article .cell.phone .phoneLine{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:5px}
 </style>
 
 </head>
@@ -744,6 +753,26 @@ try{
 data.forEach(c=>{c.mark=false});
 
 const API_URL='https://script.google.com/macros/s/AKfycbz7uzF3m7Sg0s8J9tZye394Ssl8d_dQ_c8pBtMbTUd5M-UQ_wjtIPQKBjQt309fgVuf/exec';
+// ===== إشعار تيليجرام (build 223): الإشعار بيوصل وفادي مقفل البرنامج =====
+const TG_TOKEN='9270188520:AAGNga1EHSsNw2ivXWlvlJd58u67Gead48Q';
+const TG_CHAT='1481575289';
+function tgPush(title,text){
+  try{
+    if(!TG_TOKEN||!TG_CHAT)return false;
+    var msg=(title?(title+'\n'):'')+(text||'');
+    fetch('https://api.telegram.org/bot'+TG_TOKEN+'/sendMessage',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({chat_id:TG_CHAT,text:msg,disable_notification:false}),
+      keepalive:true
+    }).catch(function(){});
+    return true;
+  }catch(e){return false}
+}
+window.__tgTest=function(){
+  var ok=tgPush('اختبار إشعار','لو وصلتك الرسالة دي يبقى الإشعار شغال ✓');
+  toast(ok?'اتبعت — بص على تيليجرام':'تيليجرام مش مضبوط');
+};
 let TOKEN='',ROLE='',TUSER='',AUTH_EXP=0;
 try{const a=JSON.parse(localStorage.getItem('auth')||'null');if(a&&a.token&&a.exp>Date.now()){TOKEN=a.token;ROLE=a.role||'';TUSER=a.user||'';AUTH_EXP=a.exp}}catch(e){}
 function saveAuth(){try{localStorage.setItem('auth',JSON.stringify({token:TOKEN,role:ROLE,user:TUSER,exp:AUTH_EXP}))}catch(e){}}
@@ -760,6 +789,7 @@ function pubB64(txt){
   return btoa(s);
 }
 function pushPublic(list){
+  return; /* build 221: stopped publishing the database to the public repo */
   try{
     if(!Array.isArray(list)||!list.length||pubPushing)return;
     const tok=ghToken();if(!tok)return;
@@ -785,6 +815,7 @@ function pushPublic(list){
 }
 let pubTried=false,pubOk=true;
 function pullPublic(){
+  return Promise.resolve(false); /* build 221: no public copy any more */
   return new Promise(res=>{
     let done=false;
     const fin=ok=>{if(done)return;done=true;pubOk=ok;pubTried=true;sheetAt=Date.now();res()};
@@ -1841,6 +1872,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
 <button type="button" id="rndCust">🧪 إضافة عميل تجريبي (اختبار الإشعار)</button>
 <button type="button" id="otaNow">🔄 تحديث من جيت هوب</button>
 <button type="button" id="pushDiag">🔔 فحص الإشعارات</button>
+<button type="button" id="tgTest">📨 اختبار إشعار تيليجرام</button>
 <button type="button" id="newAlert">🔔 تنبيه العملاء الجدد: مقفول</button>
 <button type="button" id="renum">🔢 ترقيم الكل من 1</button>
 <button type="button" id="delReqOpen">🗑 طلب حذف (0)</button>
@@ -2279,6 +2311,7 @@ async function readXlsxRows(file){
     naPoll();
   };
   if($('pushDiag'))$('pushDiag').onclick=function(){try{window.__pushDiag()}catch(e){toast('فحص فشل')}};
+  if($('tgTest'))$('tgTest').onclick=function(){try{window.__tgTest()}catch(e){toast('فشل')}};
   if($('otaNow'))$('otaNow').onclick=function(){
     if(window.__OTA&&window.__OTA.check)window.__OTA.check(true);
     else toast('التحديث الذاتي مش متاح');
@@ -2428,9 +2461,10 @@ async function readXlsxRows(file){
   window.__pushNewCustomer=function(c){
     try{
       if(!c||ROLE==='admin')return;
+      var body=(c.name||'عميل')+(c.mobile?(' · '+c.mobile):'');
+      try{tgPush('عميل جديد',body)}catch(e){}
       var F=window.FreeApp;
       if(!F||typeof F.notifyUser!=='function')return;
-      var body=(c.name||'عميل')+(c.land?(' · أرضي '+c.land):'')+(c.address?(' · '+c.address):'');
       try{F.notifyUser('admin',{title:'عميل جديد',body:body}).catch(function(){})}catch(e){}
     }catch(e){}
   };
